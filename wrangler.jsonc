@@ -21,6 +21,18 @@
     // Serves images.imfeld.dev (custom domain on the bucket, not through the Worker).
     { "binding": "IMAGES", "bucket_name": "images" },
   ],
+  // Bindings for Preview deployments (Workers Builds on non-production branches). The site only
+  // reads content, so previews use the production database and bucket to show real content.
+  // Use separate resources here once previews can write content.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_id": "584ac3a0-6f0e-47c3-a9b2-71c62fbff33f",
+      },
+    ],
+    "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "images" }],
+  },
   // Cloudflare creates the DNS record and certificate for each custom domain on deploy.
   // www.imfeld.dev redirects to imfeld.dev with a Cloudflare Redirect Rule, not in the Worker.
   "routes": [
