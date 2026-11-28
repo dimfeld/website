@@ -9,4 +9,10 @@
   "assets": {
     "binding": "ASSETS",
   },
+  // Cloudflare creates the DNS record and certificate for each custom domain on deploy.
+  // www.imfeld.dev redirects to imfeld.dev with a Cloudflare Redirect Rule, not in the Worker.
+  "routes": [
+    { "pattern": "imfeld.dev", "custom_domain": true },
+    { "pattern": "beta.imfeld.dev", "custom_domain": true },
+  ],
 }
