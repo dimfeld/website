@@ -9,4 +9,6 @@
   "assets": {
     "binding": "ASSETS",
   },
+  // Cloudflare creates the DNS record and certificate for each custom domain on deploy.
+  "routes": [{ "pattern": "beta.imfeld.dev", "custom_domain": true }],
 }
