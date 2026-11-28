@@ -3,6 +3,9 @@
   "name": "website",
   "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
+  // Preview URLs (on workers.dev) for Workers Builds on non-production branches. Production is
+  // served only on the custom domains below.
+  "preview_urls": true,
   "observability": {
     "enabled": true,
   },
