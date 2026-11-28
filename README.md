@@ -111,6 +111,9 @@ needs.
 
 The site's home page links these endpoints with `<link rel="micropub">` and related tags.
 
+**For client tools (scripts, shortcuts, agents): see [docs/micropub-api.md](docs/micropub-api.md)** for
+tokens, requests and examples.
+
 - **Post types:** `mp-channel` chooses `writing`, `notes` or `journals`. Without it, a post with a
   `name` becomes a note, and a post without one becomes today's daily update. Another update on the
   same day is appended to it, if both are drafts or both are published. A deleted update blocks new
