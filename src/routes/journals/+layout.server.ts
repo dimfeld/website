@@ -1,4 +1,4 @@
-import { journalSources, readAllSources } from '$lib/readPosts';
+import { journalSources, readAllSources } from '#lib/readPosts.js';
 import type { LayoutServerLoad } from './$types';
 
 export interface YearlyCounts {

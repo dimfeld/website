@@ -1,8 +1,8 @@
 <script>
   import capitalize from 'just-capitalize';
   import { fade } from 'svelte/transition';
-  import { page } from '$app/stores';
-  import * as contact from '$lib/contact';
+  import { page } from '$app/state';
+  import * as contact from '#lib/contact.js';
   const links = [
     {
       name: 'writing',
@@ -22,13 +22,12 @@
     },
   ];
 
-  $: segment = $page.url.pathname.split('/')[1];
-  $: linkIndex = links.findIndex((l) => l.name === segment);
-  $: currentLink = links[linkIndex];
+  let segment = $derived(page.url.pathname.split('/')[1]);
+  let linkIndex = $derived(links.findIndex((l) => l.name === segment));
+  let currentLink = $derived(links[linkIndex]);
 
   const nameWidth = 226;
-  let backgroundHighlightStyle = '';
-  $: {
+  let backgroundHighlightStyle = $derived.by(() => {
     // The size of the first element + the size of each element + the extra skew offset
     let width;
     let left;
@@ -40,10 +39,10 @@
       width = 100;
     }
 
-    backgroundHighlightStyle = `width:${width}px;left:${left}px`;
-  }
+    return `width:${width}px;left:${left}px`;
+  });
 
-  let displayNav = false;
+  let displayNav = $state(false);
 </script>
 
 <nav
@@ -55,7 +54,7 @@
     <div
       class="bg-highlight absolute top-0 left-0 h-full bg-teal-700
       transition-transform duration-1000 ease-out"
-      style={backgroundHighlightStyle} />
+      style={backgroundHighlightStyle}></div>
     <a
       data-sveltekit-preload-data
       class="section-link root-link hover:text-teal-200"
@@ -128,10 +127,10 @@
   <div
     id="vert-navbar"
     class="z-20 flex w-full flex-row items-center sm:hidden"
-    on:click={() => (displayNav = false)}>
+    onclick={() => (displayNav = false)}>
     <div
       class="bg-highlight absolute top-0 h-full bg-teal-700"
-      style="left:-8px;width:218px" />
+      style="left:-8px;width:218px"></div>
     <a
       class="text-white"
       style="padding-left:24px"
@@ -141,7 +140,10 @@
 
     <span
       class="ml-auto mr-2 h-12 w-12 cursor-pointer"
-      on:click|stopPropagation={() => (displayNav = !displayNav)}>
+      onclick={(e) => {
+        e.stopPropagation();
+        displayNav = !displayNav;
+      }}>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
         <path
           class="primary"
@@ -157,7 +159,7 @@
         style="top:40px"
         transition:fade={{ duration: 200 }}>
         <div
-          on:click|stopPropagation={() => {}}
+          onclick={(e) => e.stopPropagation()}
           class="flex w-full flex-row border-t border-teal-700 bg-teal-900 pb-2
           shadow-md">
           <div class="flex flex-grow flex-col">
@@ -166,7 +168,7 @@
               class:current-link={!segment}
               class="section-link w-full justify-start py-2 pl-4 font-medium
               hover:bg-teal-800"
-              on:click={() => (displayNav = false)}
+              onclick={() => (displayNav = false)}
               href="/">
               <span class="h-8 w-8">
                 <svg
@@ -192,7 +194,7 @@
                 class:current-link={segment === name}
                 class="section-link w-full justify-start py-2 pl-4 font-medium
                 hover:bg-teal-800"
-                on:click={() => (displayNav = false)}
+                onclick={() => (displayNav = false)}
                 href="/{name}">
                 <span class="h-8 w-8">
                   {@html icon}
@@ -256,8 +258,8 @@
       <div
         class="fixed inset-0 z-30"
         style="background-color:rgba(0, 0, 0, 0.3);"
-        on:click={() => (displayNav = false)}
-        transition:fade={{ duration: 200 }} />
+        onclick={() => (displayNav = false)}
+        transition:fade={{ duration: 200 }}></div>
     {/if}
   </div>
 </nav>

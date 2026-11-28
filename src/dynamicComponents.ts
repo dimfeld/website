@@ -1,29 +1,19 @@
-import { SvelteComponent, tick } from 'svelte';
-import DynamicComponentWrapper from './DynamicComponentWrapper.svelte';
+import { mount, unmount, type Component } from 'svelte';
 import camelCase from 'just-camel-case';
 
-const components = {
+/** Interactive components that content can embed with `<div data-component="Name" data-prop-foo="...">`. */
+const components: Record<string, () => Promise<{ default: Component<any> }>> = {
   ReadingSince: () => import('./interactive/ReadingSince.svelte'),
   Slider: () => import('./interactive/Slider.svelte'),
   Roller: () => import('./interactive/Roller.svelte'),
-  Repl: () => import('./interactive/ReplWrapper.svelte'),
-  PostReplSvelteContext: () =>
-    import('./interactive/PostReplSvelteContext.svelte'),
-  PostReplAddingStateMachineActions: () =>
-    import('./interactive/PostReplAddingStateMachineActions.svelte'),
-  PostReplSingleElementEach: () =>
-    import('./interactive/PostReplSingleElementEach.svelte'),
   SwrXstateExample: () => import('./interactive/SwrXstate.svelte'),
-  BadTransitionJump: () => import('./interactive/BadTransitionJump.svelte'),
 };
 
 async function instantiateComponent(element: Element) {
   try {
-    let attrs = element.getAttributeNames();
-
-    let component: typeof SvelteComponent | null = null;
-    let props: { [key: string]: string } = {};
-    for (let attr of attrs) {
+    let component: Component<any> | null = null;
+    let props: Record<string, string> = {};
+    for (let attr of element.getAttributeNames()) {
       let value = element.getAttribute(attr);
       if (!value) {
         continue;
@@ -32,16 +22,12 @@ async function instantiateComponent(element: Element) {
       if (attr === 'data-component') {
         let componentImporter = components[value];
         if (componentImporter) {
-          console.log('awaiting import', componentImporter);
-          await tick();
           component = (await componentImporter()).default;
-          console.log('await done');
         } else {
           console.error(`Unknown dynamic component ${value}`);
         }
       } else if (attr.startsWith('data-prop-')) {
         let propName = attr.slice('data-prop-'.length);
-
         props[camelCase(propName)] = value;
       }
     }
@@ -50,39 +36,29 @@ async function instantiateComponent(element: Element) {
       return;
     }
 
-    console.log('instantiating', element);
-
-    let instance = new DynamicComponentWrapper({
-      target: element,
-      props: {
-        component,
-        componentProps: props,
-      },
-    });
-
+    let instance = mount(component, { target: element, props });
     element.classList.add('has-component');
-
     return instance;
   } catch (e) {
     console.error(e);
   }
 }
 
+/** Mount all the dynamic components in the page. Returns a function that unmounts them. */
 export default async function instantiateComponents() {
   let divs = Array.from(document.querySelectorAll('[data-component]'));
-  let components: SvelteComponent[] = [];
-
-  for (let div of divs) {
-    let component = await instantiateComponent(div);
-    if (component) {
-      components.push(component);
-    }
-  }
+  let instances = await Promise.all(
+    divs.map((div) => instantiateComponent(div))
+  );
 
   return () => {
-    for (let component of components) {
+    for (let instance of instances) {
+      if (!instance) {
+        continue;
+      }
+
       try {
-        component.$destroy();
+        unmount(instance);
       } catch (e) {
         console.error(e);
       }

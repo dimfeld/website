@@ -4,7 +4,7 @@
   title="Newsletter Signup"
   class="mx-auto w-full max-w-[480px] rounded-md border border-gray-300 bg-white"
   frameborder="0"
-  scrolling="no" />
+  scrolling="no"></iframe>
 <!--
 <form
   action="https://buttondown.email/api/emails/embed-subscribe/dimfeld"

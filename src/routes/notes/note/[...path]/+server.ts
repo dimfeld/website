@@ -1,14 +1,15 @@
-import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { noteSources, lookupContent } from '$lib/readPosts';
-import md from '$lib/markdown';
+import { error, type RequestHandler } from '@sveltejs/kit';
+import { noteSources, lookupContent } from '#lib/readPosts.js';
+import md from '#lib/markdown.js';
 
-export const GET: RequestHandler = async function GET({ params: { path } }) {
+export const GET: RequestHandler = async function GET({ params }) {
+  let path = params.path ?? '';
   if (path.endsWith('.json')) {
     path = path.slice(0, -5);
   }
   let note = await lookupContent(noteSources, path);
   if (!note) {
-    throw error(404, 'Note not found');
+    error(404, 'Note not found');
   }
 
   const renderer = md();
@@ -24,5 +25,5 @@ export const GET: RequestHandler = async function GET({ params: { path } }) {
     content,
   };
 
-  return json({ note });
+  return Response.json({ note });
 };

@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { createHash } from 'crypto';
-import renderFactory from '$lib/markdown';
-import cheerio from 'cheerio';
+import { createHash } from 'node:crypto';
+import renderFactory from '#lib/markdown.js';
+import { load } from 'cheerio/slim';
 import * as labels from '../../../postMeta';
 import RSS from 'rss';
 import sorter from 'sorters';
@@ -12,8 +12,8 @@ import {
   journalSources,
   readAllSources,
   type PostType,
-} from '$lib/readPosts';
-import { transformLinkToAbsolute, journalLink } from '$lib/transforms';
+} from '#lib/readPosts.js';
+import { transformLinkToAbsolute, journalLink } from '#lib/transforms.js';
 
 export let prerender = true;
 
@@ -29,7 +29,7 @@ function formatPostHeader(post: Post) {
     headerLines.push(`Tags: ${post.tags.join(', ')}`);
   }
 
-  if (post.status) {
+  if (post.confidence) {
     headerLines.push(`Confidence: ${post.confidence}`);
   }
 
@@ -65,7 +65,7 @@ export async function GET({ params }) {
     let j = readAllSources(journalSources);
     posts = [...p, ...n, ...j];
   } else {
-    throw error(404, 'not found');
+    error(404, 'not found');
   }
 
   posts = posts.sort(sorter({ value: 'date', descending: true })).slice(0, 20);
@@ -104,7 +104,7 @@ export async function GET({ params }) {
       desc = post.summary || '';
     }
 
-    let $ = cheerio.load(desc);
+    let $ = load(desc);
     $('div[data-component]')
       .not('[data-no-fallback]')
       .filter((i, el) => {

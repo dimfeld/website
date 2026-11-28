@@ -1,27 +1,23 @@
 <script>
   import '../app.css';
-  import { invalidateAll } from '$app/navigation';
-  import { setContext } from 'svelte';
-  import { writable } from 'svelte/store';
+  import { refreshAll } from '$app/navigation';
   import Nav from './_Nav.svelte';
+  /**
+   * @typedef {Object} Props
+   * @property {import('svelte').Snippet} [children]
+   */
 
-  const titleStore = writable('');
-  setContext('title', titleStore);
-
-  $: title = $titleStore ? `${$titleStore} - Daniel Imfeld` : 'Daniel Imfeld';
+  /** @type {Props} */
+  let { children } = $props();
 
   if (import.meta.hot) {
     import.meta.hot.on('content-update', (data) => {
-      invalidateAll();
+      refreshAll();
     });
   }
 </script>
 
-<svelte:head>
-  <title>{title}</title>
-</svelte:head>
-
 <div class="flex min-h-screen flex-col">
   <Nav />
-  <slot />
+  {@render children?.()}
 </div>

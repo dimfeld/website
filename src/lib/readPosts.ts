@@ -1,6 +1,7 @@
 import frontMatter from 'front-matter';
 import uniq from 'just-unique';
-import * as path from 'path';
+import * as path from 'node:path';
+import { dev } from '$app/env';
 
 interface PostAttributes {
   title: string;
@@ -46,11 +47,11 @@ export interface Source {
   source?: 'pkm';
 }
 
-function stripGlobbedPrefix(prefix: string, files: Record<string, string>) {
+function stripGlobbedPrefix(prefix: string, files: Record<string, unknown>) {
   return Object.fromEntries(
     Object.entries(files).map(([path, content]) => [
       path.slice(prefix.length),
-      content,
+      content as string,
     ])
   );
 }
@@ -61,7 +62,11 @@ export const postSources: Source[] = [
     type: 'post',
     files: stripGlobbedPrefix(
       '../../posts/',
-      import.meta.glob('../../posts/*.md', { as: 'raw', eager: true })
+      import.meta.glob('../../posts/*.md', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
   },
   {
@@ -69,7 +74,11 @@ export const postSources: Source[] = [
     type: 'post',
     files: stripGlobbedPrefix(
       '../../posts/',
-      import.meta.glob('../../posts/*.html', { as: 'raw', eager: true })
+      import.meta.glob('../../posts/*.html', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
   },
   {
@@ -78,7 +87,8 @@ export const postSources: Source[] = [
     files: stripGlobbedPrefix(
       '../../pkm-pages/writing/',
       import.meta.glob('../../pkm-pages/writing/*.html', {
-        as: 'raw',
+        query: '?raw',
+        import: 'default',
         eager: true,
       })
     ),
@@ -92,7 +102,11 @@ export const noteSources: Source[] = [
     type: 'note',
     files: stripGlobbedPrefix(
       '../../notes/',
-      import.meta.glob('../../notes/*.md', { as: 'raw', eager: true })
+      import.meta.glob('../../notes/*.md', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
   },
   {
@@ -100,7 +114,11 @@ export const noteSources: Source[] = [
     type: 'note',
     files: stripGlobbedPrefix(
       '../../notes/',
-      import.meta.glob('../../notes/*.html', { as: 'raw', eager: true })
+      import.meta.glob('../../notes/*.html', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
   },
   {
@@ -109,7 +127,8 @@ export const noteSources: Source[] = [
     files: stripGlobbedPrefix(
       '../../pkm-pages/notes/',
       import.meta.glob('../../pkm-pages/notes/*.html', {
-        as: 'raw',
+        query: '?raw',
+        import: 'default',
         eager: true,
       })
     ),
@@ -122,9 +141,10 @@ export const journalSources: Source[] = [
     ext: 'html',
     type: 'journal',
     files: stripGlobbedPrefix(
-      '..././pkm-pages/journals/',
+      '../../pkm-pages/journals/',
       import.meta.glob('../../pkm-pages/journals/*.html', {
-        as: 'raw',
+        query: '?raw',
+        import: 'default',
         eager: true,
       })
     ),
@@ -152,7 +172,7 @@ export function lookupContent(sources: Source[], name: string): Post | null {
         source: source.source,
         ...result,
       };
-    } catch (e) {
+    } catch {
       continue;
     }
   }
@@ -179,11 +199,12 @@ function processPost(
 ): Omit<Post, 'format' | 'type'> | null {
   let { attributes, body } = frontMatter<PostAttributes>(data);
   if (attributes.draft) {
-    let suppress = process.env.NODE_ENV === 'production';
+    let suppress = !dev;
 
+    // The branch being built. See `define` in vite.config.ts.
     if (
       attributes.draft_branch &&
-      attributes.draft_branch === process.env.VERCEL_GIT_COMMIT_REF
+      attributes.draft_branch === __BUILD_BRANCH__
     ) {
       suppress = false;
     }
@@ -238,6 +259,6 @@ export function readAllSources(sources: Source[]): Post[] {
 }
 
 export function stripContent(p: Post): PostInfo {
-  let { content, ...rest } = p;
+  let { content: _content, ...rest } = p;
   return rest;
 }

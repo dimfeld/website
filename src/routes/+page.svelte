@@ -1,15 +1,19 @@
 <script lang="ts">
+  import PageTitle from '#lib/PageTitle.svelte';
   import type { PageData } from './$types';
-  import { getContext, onMount } from 'svelte';
+  import { onMount } from 'svelte';
   import { annotate } from 'svelte-rough-notation';
-  import * as contact from '$lib/contact';
-  import Journal from '$lib/Journal.svelte';
-  import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
+  import * as contact from '#lib/contact.js';
+  import Journal from '#lib/Journal.svelte';
+  import NewsletterSignup from '#lib/components/NewsletterSignup.svelte';
 
-  export let data: PageData;
-  $: ({ latestPosts, latestNotes, latestJournals, lastCreatedNote } = data);
+  interface Props {
+    data: PageData;
+  }
 
-  getContext('title').set('');
+  let { data }: Props = $props();
+  let { latestPosts, latestNotes, latestJournals, lastCreatedNote } = $derived(data);
+
 
   const annotationOptions = {
     type: 'underline',
@@ -23,6 +27,8 @@
     setTimeout(() => (annotationOptions.visible = true), 1500);
   });
 </script>
+
+<PageTitle />
 
 <main class="prose mt-4 w-full self-center px-2 font-serif">
   <div class="grid-cols-2 md:grid">

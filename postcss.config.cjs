@@ -1,4 +1,4 @@
-module.exports = (env) => ({
+module.exports = () => ({
   plugins: [
     require('postcss-import')(),
     require('postcss-url')(),

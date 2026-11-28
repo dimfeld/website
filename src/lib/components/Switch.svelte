@@ -1,14 +1,17 @@
 <script>
-  import { createEventDispatcher } from 'svelte';
-  const dispatch = createEventDispatcher();
-  let classNames = '';
-  export let id = undefined;
-  export { classNames as class };
-  export let value = false;
-  let focused = false;
+  /**
+   * @typedef {Object} Props
+   * @property {string} [class]
+   * @property {any} [id]
+   * @property {boolean} [value]
+   * @property {(value: boolean) => void} [onchange]
+   */
+
+  /** @type {Props} */
+  let { class: classNames = '', id = undefined, value = $bindable(false), onchange } = $props();
   function toggle() {
     value = !value;
-    dispatch('change', value);
+    onchange?.(value);
   }
   function handleKeydown(evt) {
     if (evt.key === 'Space') {
@@ -27,13 +30,13 @@
   duration-200 focus:outline-none focus:ring {classNames}"
   role="checkbox"
   tabindex="0"
-  on:click={toggle}
-  on:keydown={handleKeydown}
+  onclick={toggle}
+  onkeydown={handleKeydown}
   aria-checked={value.toString()}>
   <span
     aria-hidden="true"
     class:translate-x-5={value}
     class:translate-x-0={!value}
     class="inline-block h-5 w-5 rounded-full bg-white shadow transform
-    transition ease-in-out duration-200" />
+    transition ease-in-out duration-200"></span>
 </span>

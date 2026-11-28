@@ -1,9 +1,14 @@
 <script lang="ts">
   import type { PageData } from './$types';
-  import { createSearchContext } from '$lib/search/index.js';
-  import Sidebar from '$lib/search/Sidebar.svelte';
+  import { createSearchContext } from '#lib/search/index.js';
+  import Sidebar from '#lib/search/Sidebar.svelte';
 
-  export let data: PageData;
+  interface Props {
+    data: PageData;
+    children?: import('svelte').Snippet;
+  }
+
+  let { data, children }: Props = $props();
 
   createSearchContext(data.notes, data.tags);
 </script>
@@ -15,6 +20,6 @@
     rss={{ title: 'Notes RSS', url: '/rss/notes.xml' }} />
 
   <div class="min-w-0 flex-1 overflow-y-auto">
-    <slot />
+    {@render children?.()}
   </div>
 </div>

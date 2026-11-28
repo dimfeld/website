@@ -1,15 +1,27 @@
 <script>
-  import { createEventDispatcher } from 'svelte';
   import { fade } from 'svelte/transition';
-  export let visible = false;
-  export let triggerElement = undefined;
 
-  const dispatch = createEventDispatcher();
+  /**
+   * @typedef {Object} Props
+   * @property {boolean} [visible]
+   * @property {any} [triggerElement]
+   * @property {string} [style]
+   * @property {string} [containerClass]
+   * @property {string} [class]
+   * @property {import('svelte').Snippet} [children]
+   * @property {() => void} [onclose]
+   */
 
-  export let style = '';
-  export let containerClass = '';
-  let classNames = '';
-  export { classNames as class };
+  /** @type {Props} */
+  let {
+    visible = $bindable(false),
+    triggerElement = undefined,
+    style = '',
+    containerClass = '',
+    class: classNames = '',
+    children,
+    onclose,
+  } = $props();
 
   function clickOutside(node, cb) {
     var handleOutsideClick = ({ target }) => {
@@ -34,7 +46,7 @@
 
   function hide() {
     visible = false;
-    dispatch('close');
+    onclose?.();
   }
 </script>
 
@@ -45,7 +57,7 @@
     {style}
     class="absolute z-20 pb-4 flex flex-col {containerClass}">
     <div class="bg-white rounded-md shadow-lg {classNames}">
-      <slot />
+      {@render children?.()}
     </div>
   </div>
 {/if}

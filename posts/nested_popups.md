@@ -159,7 +159,7 @@ if(!popupTracker.contains(event.target)) {
 
 Now that we have our popup tracker, we need a way for a nested popup to actually register with its parent. Passing the popup tracker down via properties isn't feasible because there may be any number of components between the current popup and a nested one, and those intermediate components may not even be aware that they are inside a popup.
 
-This is a perfect use for the Svelte [component context](svelte_context) tree. Each popup first reads the context to see if there is a parent popup tracker. It then creates its own popup tracker, which it places into the context for child popups to consume.
+This is a perfect use for the Svelte [component context](https://svelte.dev/docs/svelte/context) tree. Each popup first reads the context to see if there is a parent popup tracker. It then creates its own popup tracker, which it places into the context for child popups to consume.
 
 ```javascript
 import { getContext, setContext } from 'svelte';

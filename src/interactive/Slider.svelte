@@ -1,5 +1,5 @@
 <script>
-  export let text;
+  let { text } = $props();
 </script>
 
 <div class="h-6 whitespace-nowrap overflow-hidden w-full">

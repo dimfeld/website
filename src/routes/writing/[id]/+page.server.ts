@@ -1,12 +1,12 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { postSources, lookupContent } from '$lib/readPosts';
-import md from '$lib/markdown';
+import { postSources, lookupContent } from '#lib/readPosts.js';
+import md from '#lib/markdown.js';
 
 export const load: PageServerLoad = async ({ params }) => {
   let post = lookupContent(postSources, params.id);
   if (!post) {
-    throw error(404, 'not found');
+    error(404, 'not found');
   }
 
   const renderer = md();

@@ -1,9 +1,9 @@
 <script>
-  import { getContext, onMount, onDestroy } from 'svelte';
+  import PageTitle from '#lib/PageTitle.svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
-  getContext('title').set('About');
 
-  let remaining = 5;
+  let remaining = $state(5);
   let timer;
   onMount(() => {
     timer = setTimeout(doTimer, 1000);
@@ -24,6 +24,8 @@
     }
   }
 </script>
+
+<PageTitle title="About" />
 
 <article class="font-serif my-2 px-4">
   I've moved all this content to the <a href="/">front page</a>. Redirecting in {remaining}...

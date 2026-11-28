@@ -1,0 +1,7 @@
+allowBuilds:
+  '@sveltejs/kit': false
+  esbuild: true
+  workerd: true
+autoDedupe: true
+lockfile:
+  includeResolutionSettings: true

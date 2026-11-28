@@ -4,7 +4,7 @@ import {
   postSources,
   noteSources,
   journalSources,
-} from '$lib/readPosts';
+} from '#lib/readPosts.js';
 import { maxBy } from 'lodash-es';
 import sorter from 'sorters';
 

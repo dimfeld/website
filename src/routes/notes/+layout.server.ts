@@ -1,5 +1,6 @@
-import { stripContent, readAllSources, noteSources } from '$lib/readPosts';
-import { createTagsLookup, formatTag } from '$lib/tags';
+import { stripContent, readAllSources, noteSources } from '#lib/readPosts.js';
+import type { Post } from '#lib/readPosts.js';
+import { createTagsLookup } from '#lib/tags.js';
 import sorter from 'sorters';
 
 export async function load() {
@@ -8,8 +9,8 @@ export async function load() {
   let notes = noteResponse
     .sort(
       sorter(
-        { value: (p) => p.updated || p.date, descending: true },
-        { value: (p) => p.title }
+        { value: (p: Post) => p.updated || p.date, descending: true },
+        { value: (p: Post) => p.title }
       )
     )
     .map(stripContent);

@@ -1,7 +1,5 @@
 <script>
-  import { getContext } from 'svelte';
-  let titleStore = getContext('title');
-  $titleStore = 'Projects';
+  import PageTitle from '#lib/PageTitle.svelte';
 
   const projects = [
     {
@@ -108,6 +106,8 @@
     return s;
   }
 </script>
+
+<PageTitle title="Projects" />
 
 <article class="prose m-4 self-center px-2 sm:mx-16">
   <p class="font-serif">
