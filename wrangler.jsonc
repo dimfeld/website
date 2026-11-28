@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "imfeld-dev",
+  "name": "website",
   "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {
