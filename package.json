@@ -15,7 +15,8 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "import-content": "node --import tsx scripts/import-content/import.ts"
+    "import-content": "node --import tsx scripts/import-content/import.ts",
+    "create-token": "node --import tsx scripts/create-token.ts"
   },
   "dependencies": {
     "@dimfeld/create-social-card-wasm": "^0.3.0",

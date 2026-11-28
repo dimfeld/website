@@ -12,3 +12,5 @@ declare module 'markdown-it-anchor';
 declare module '@gerhobbelt/markdown-it-container';
 declare module 'markdown-it-task-lists';
 declare module 'markdown-it-texmath';
+declare module '@gerhobbelt/markdown-it-container/dist/markdownItContainer.js';
+declare module 'highlightjs-svelte/dist/index.mjs';

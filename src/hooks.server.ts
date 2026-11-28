@@ -1,5 +1,6 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
+import { cache, env } from 'cloudflare:workers';
 
 /**
  * Pages that render on request are cached by Workers Cache, in front of the Worker
@@ -45,7 +46,56 @@ async function plausibleProxy(request: Request, pathname: string) {
   }
 }
 
+/** Constant-time string comparison, for secrets. */
+function safeEqual(a: string, b: string) {
+  let aBytes = new TextEncoder().encode(a);
+  let bBytes = new TextEncoder().encode(b);
+  if (aBytes.length !== bBytes.length) {
+    return false;
+  }
+  let diff = 0;
+  for (let i = 0; i < aBytes.length; i++) {
+    diff |= aBytes[i] ^ bBytes[i];
+  }
+  return diff === 0;
+}
+
+/**
+ * Purge the Workers Cache when content changes. Only this Worker can purge its own cache, so
+ * the Micropub Worker calls this route through a service binding, with the shared PURGE_SECRET.
+ */
+async function purgeCacheRoute(request: Request) {
+  let secret = env.PURGE_SECRET;
+  let header = request.headers.get('Authorization') ?? '';
+  if (!secret || !safeEqual(header, `Bearer ${secret}`)) {
+    return new Response('Forbidden', { status: 403 });
+  }
+
+  // The site is small, so every change purges everything.
+  try {
+    let result = await cache.purge({ purgeEverything: true });
+    if (!result.success) {
+      console.error('Cache purge failed', result.errors);
+      return Response.json(result, { status: 502 });
+    }
+    return Response.json(result);
+  } catch (e) {
+    console.error('Cache purge failed', e);
+    return Response.json(
+      { success: false, errors: [{ code: 0, message: String(e) }] },
+      { status: 502 }
+    );
+  }
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
+  if (
+    event.url.pathname === '/__internal/purge-cache' &&
+    event.request.method === 'POST'
+  ) {
+    return purgeCacheRoute(event.request);
+  }
+
   if (event.url.pathname.startsWith('/plas/')) {
     let response = await plausibleProxy(event.request, event.url.pathname);
     if (response) {

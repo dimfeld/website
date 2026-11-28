@@ -1,11 +1,15 @@
 import markdownIt from 'markdown-it';
 import highlight from 'highlight.js';
-import hljsSvelte from 'highlightjs-svelte';
+// The package's `browser` build expects a global `hljs`, and esbuild prefers that build for
+// Workers. Import the ESM build directly.
+import hljsSvelte from 'highlightjs-svelte/dist/index.mjs';
 import footnote from 'markdown-it-footnote';
 import abbr from 'markdown-it-abbr';
 import toc from 'markdown-it-toc-done-right';
 import anchor from 'markdown-it-anchor';
-import container from '@gerhobbelt/markdown-it-container';
+// The package's ESM build (`module`) uses module.exports and has no default export, which
+// esbuild (used by wrangler for the Micropub Worker) rejects. Import the CommonJS build instead.
+import container from '@gerhobbelt/markdown-it-container/dist/markdownItContainer.js';
 import taskLists from 'markdown-it-task-lists';
 import texmath from 'markdown-it-texmath';
 import katex from 'katex';

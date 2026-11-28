@@ -1,4 +1,5 @@
 // Read site content from the D1 `content` table.
+import { error } from '@sveltejs/kit';
 import { env, waitUntil } from 'cloudflare:workers';
 import renderer, { RENDERER_VERSION } from '../markdown.js';
 import { journalLink } from '../transforms.js';
@@ -162,14 +163,17 @@ export async function listContentWithBody(
   return results.map(toPost);
 }
 
-/** One published entry, or null. */
+/** One published entry, or null. Throws a 410 Gone error for a deleted entry. */
 export async function getContent(type: PostType, id: string) {
   let row = await env.DB.prepare(
-    `SELECT ${BODY_COLUMNS} FROM content
-      WHERE type = ?1 AND slug = ?2 AND status = 'published'`
+    `SELECT ${BODY_COLUMNS}, status FROM content
+      WHERE type = ?1 AND slug = ?2 AND status IN ('published', 'deleted')`
   )
     .bind(DB_TYPE[type], id)
-    .first<BodyRow>();
+    .first<BodyRow & { status: string }>();
+  if (row?.status === 'deleted') {
+    error(410, 'This page was deleted');
+  }
   return row ? toPost(row) : null;
 }
 

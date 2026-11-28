@@ -1,0 +1,515 @@
+// IndieAuth: https://indieauth.spec.indieweb.org/
+//
+// /auth          The authorization endpoint. GET checks the request and sends the browser to
+//                /auth/consent. POST redeems a code for clients that only need to know who
+//                the user is.
+// /auth/consent  The approval page. Cloudflare Access protects it, and the Worker checks the
+//                Access token too.
+// /token         Exchanges a code for an access token (POST), checks a token (GET), and
+//                revokes a token (POST with action=revoke).
+import { Hono, type Context } from 'hono';
+import { verifyAccess } from './access.ts';
+import {
+  issueToken,
+  lookupToken,
+  pkceChallenge,
+  randomSecret,
+  revokeToken,
+  sha256Hex,
+} from './tokens.ts';
+import { SCOPES, type AppEnv } from './types.ts';
+
+const CODE_LIFETIME_MS = 10 * 60 * 1000;
+
+const SCOPE_LABELS: Record<string, string> = {
+  create: 'Create posts',
+  update: 'Edit posts',
+  delete: 'Delete posts',
+  undelete: 'Restore deleted posts',
+  media: 'Upload images and files',
+  draft: 'Create drafts only',
+  profile: 'See your profile',
+  email: 'See your email address',
+};
+
+function issuer(env: Env) {
+  return new URL('/', env.ISSUER_URL).toString();
+}
+
+function me(env: Env) {
+  return new URL('/', env.SITE_URL).toString();
+}
+
+function escapeHtml(value: string) {
+  return value.replace(
+    /[&<>"']/g,
+    (ch) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        ch
+      ]!
+  );
+}
+
+function page(title: string, body: string) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${escapeHtml(title)}</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; color: #1f2937; }
+  h1 { font-size: 1.4rem; }
+  code { background: #f3f4f6; padding: 0 0.25rem; border-radius: 4px; word-break: break-all; }
+  fieldset { border: 1px solid #d1d5db; border-radius: 8px; margin: 1.5rem 0; }
+  label { display: block; margin: 0.25rem 0; }
+  button { font: inherit; padding: 0.5rem 1.25rem; border-radius: 6px; border: 1px solid #0f766e; margin-right: 0.5rem; cursor: pointer; }
+  button.approve { background: #0f766e; color: white; }
+  button.deny { background: white; color: #0f766e; }
+</style>
+</head>
+<body>
+${body}
+</body>
+</html>`;
+}
+
+function errorPage(
+  c: Context<AppEnv>,
+  status: 400 | 403 | 503,
+  message: string
+) {
+  return c.html(
+    page(
+      'Authorization error',
+      `<h1>Authorization error</h1><p>${escapeHtml(message)}</p>`
+    ),
+    status
+  );
+}
+
+/** Whether a URL is allowed as a client_id: https (or http on localhost), no fragment. */
+function validClientId(value: string | undefined): URL | null {
+  if (!value) {
+    return null;
+  }
+  try {
+    let url = new URL(value);
+    let local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) {
+      return null;
+    }
+    if (url.hash || url.username || url.password) {
+      return null;
+    }
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+interface ClientInfo {
+  name?: string;
+  redirectUris: string[];
+}
+
+/** The client's metadata: a JSON document, or `<link rel="redirect_uri">` tags in HTML. */
+async function fetchClientInfo(clientId: URL): Promise<ClientInfo> {
+  try {
+    let response = await fetch(clientId, {
+      headers: { Accept: 'application/json, text/html;q=0.9' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) {
+      return { redirectUris: [] };
+    }
+
+    let type = response.headers.get('Content-Type') ?? '';
+    let text = (await response.text()).slice(0, 512 * 1024);
+    if (type.includes('json')) {
+      let json = JSON.parse(text) as {
+        client_name?: string;
+        redirect_uris?: string[];
+      };
+      return { name: json.client_name, redirectUris: json.redirect_uris ?? [] };
+    }
+
+    let redirectUris = Array.from(
+      text.matchAll(/<link\b[^>]*\brel=["']?[^"'>]*\bredirect_uri\b[^>]*>/gi),
+      (m) => m[0].match(/\bhref=["']?([^"'\s>]+)/i)?.[1]
+    )
+      .filter((href): href is string => Boolean(href))
+      .map((href) => new URL(href, response.url).toString());
+    let name = text.match(/<title>([^<]{1,100})<\/title>/i)?.[1]?.trim();
+    return { name, redirectUris };
+  } catch {
+    return { redirectUris: [] };
+  }
+}
+
+/** A redirect URI is allowed on the client's own host, or when the client's metadata lists it. */
+async function checkRedirectUri(
+  clientId: URL,
+  redirectUri: string | undefined
+) {
+  if (!redirectUri) {
+    return { ok: false as const, client: { redirectUris: [] } };
+  }
+  let client = await fetchClientInfo(clientId);
+  try {
+    let redirect = new URL(redirectUri);
+    if (redirect.origin === clientId.origin) {
+      return { ok: true as const, client };
+    }
+  } catch {
+    return { ok: false as const, client };
+  }
+  return { ok: client.redirectUris.includes(redirectUri), client };
+}
+
+interface AuthRequest {
+  clientId: URL;
+  redirectUri: string;
+  state: string;
+  codeChallenge: string;
+  scopes: string[];
+  client: ClientInfo;
+}
+
+/** Check the parameters of an authorization request. Returns an error message or the request. */
+async function parseAuthRequest(params: Record<string, string | undefined>) {
+  let responseType = params.response_type ?? 'code';
+  if (responseType !== 'code' && responseType !== 'id') {
+    return 'Unsupported response_type';
+  }
+  let clientId = validClientId(params.client_id);
+  if (!clientId) {
+    return 'Missing or invalid client_id';
+  }
+  let redirect = await checkRedirectUri(clientId, params.redirect_uri);
+  if (!redirect.ok) {
+    return 'The redirect_uri does not belong to this client';
+  }
+  if (!params.state) {
+    return 'Missing state';
+  }
+  if (!params.code_challenge || params.code_challenge_method !== 'S256') {
+    return 'PKCE with code_challenge_method=S256 is required';
+  }
+
+  let known = new Set<string>([...SCOPES, 'profile', 'email']);
+  let scopes = (params.scope ?? '').split(/\s+/).filter((s) => known.has(s));
+
+  return {
+    clientId,
+    redirectUri: params.redirect_uri!,
+    state: params.state,
+    codeChallenge: params.code_challenge,
+    scopes,
+    client: redirect.client,
+  } satisfies AuthRequest;
+}
+
+function redirectTo(base: string, params: Record<string, string>) {
+  let url = new URL(base);
+  for (let [k, v] of Object.entries(params)) {
+    url.searchParams.set(k, v);
+  }
+  return url.toString();
+}
+
+/** Check a code, its client, its redirect URI and the PKCE verifier, and mark it used. */
+async function redeemCode(env: Env, form: Record<string, unknown>) {
+  let code = typeof form.code === 'string' ? form.code : '';
+  let verifier =
+    typeof form.code_verifier === 'string' ? form.code_verifier : '';
+  if (!code || !verifier) {
+    return null;
+  }
+
+  let row = await env.DB.prepare(
+    `UPDATE auth_codes SET used_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      WHERE code_hash = ?1 AND used_at IS NULL
+        AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      RETURNING client_id, redirect_uri, scope, me, code_challenge`
+  )
+    .bind(await sha256Hex(code))
+    .first<{
+      client_id: string;
+      redirect_uri: string;
+      scope: string;
+      me: string;
+      code_challenge: string;
+    }>();
+
+  if (
+    !row ||
+    row.client_id !== form.client_id ||
+    row.redirect_uri !== form.redirect_uri ||
+    (await pkceChallenge(verifier)) !== row.code_challenge
+  ) {
+    return null;
+  }
+  return row;
+}
+
+function tokenError(
+  c: Context<AppEnv>,
+  error: string,
+  description: string,
+  status: 400 | 401 = 400
+) {
+  return c.json({ error, error_description: description }, status);
+}
+
+export const indieauth = new Hono<AppEnv>();
+
+/** Authorization server metadata. https://indieauth.spec.indieweb.org/#indieauth-server-metadata */
+indieauth.get('/.well-known/oauth-authorization-server', (c) => {
+  let base = c.env.ISSUER_URL;
+  return c.json({
+    issuer: issuer(c.env),
+    authorization_endpoint: new URL('/auth', base).toString(),
+    token_endpoint: new URL('/token', base).toString(),
+    revocation_endpoint: new URL('/token/revoke', base).toString(),
+    revocation_endpoint_auth_methods_supported: ['none'],
+    scopes_supported: [...SCOPES, 'profile', 'email'],
+    response_types_supported: ['code'],
+    grant_types_supported: ['authorization_code'],
+    code_challenge_methods_supported: ['S256'],
+    authorization_response_iss_parameter_supported: true,
+    service_documentation: 'https://indieauth.spec.indieweb.org/',
+  });
+});
+
+indieauth.get('/auth', async (c) => {
+  let request = await parseAuthRequest(c.req.query());
+  if (typeof request === 'string') {
+    // Never redirect to an unchecked redirect_uri.
+    return errorPage(c, 400, request);
+  }
+  let consent = new URL('/auth/consent', c.req.url);
+  consent.search = new URL(c.req.url).search;
+  return c.redirect(consent.toString(), 302);
+});
+
+indieauth.get('/auth/consent', async (c) => {
+  let access = await verifyAccess(c.env, c.req.raw);
+  if (!access.ok) {
+    return errorPage(c, 403, access.reason);
+  }
+
+  let params = c.req.query();
+  let request = await parseAuthRequest(params);
+  if (typeof request === 'string') {
+    return errorPage(c, 400, request);
+  }
+
+  let clientName = request.client.name ?? request.clientId.host;
+  let scopeList = request.scopes.length
+    ? request.scopes
+        .map(
+          (s) =>
+            `<label><input type="checkbox" name="scope" value="${escapeHtml(s)}" checked> ${escapeHtml(SCOPE_LABELS[s] ?? s)} <code>${escapeHtml(s)}</code></label>`
+        )
+        .join('\n')
+    : '<p>No permissions: the app only learns that you are signed in.</p>';
+
+  let hidden = [
+    'client_id',
+    'redirect_uri',
+    'state',
+    'code_challenge',
+    'code_challenge_method',
+  ]
+    .map(
+      (name) =>
+        `<input type="hidden" name="${name}" value="${escapeHtml(params[name] ?? '')}">`
+    )
+    .join('\n');
+
+  return c.html(
+    page(
+      `Sign in to ${clientName}`,
+      `<h1>Allow <code>${escapeHtml(clientName)}</code> to use ${escapeHtml(me(c.env))}?</h1>
+<p>App: <code>${escapeHtml(request.clientId.toString())}</code><br>
+Returns to: <code>${escapeHtml(request.redirectUri)}</code><br>
+Signed in to Cloudflare Access as <code>${escapeHtml(access.email)}</code></p>
+<form method="post" action="/auth/consent">
+${hidden}
+<fieldset><legend>Permissions</legend>
+${scopeList}
+</fieldset>
+<button class="approve" type="submit" name="decision" value="approve">Allow</button>
+<button class="deny" type="submit" name="decision" value="deny">Deny</button>
+</form>`
+    )
+  );
+});
+
+indieauth.post('/auth/consent', async (c) => {
+  let access = await verifyAccess(c.env, c.req.raw);
+  if (!access.ok) {
+    return errorPage(c, 403, access.reason);
+  }
+  // The approval form is only ever posted from this page.
+  let origin = c.req.header('Origin');
+  if (origin !== new URL(c.req.url).origin) {
+    return errorPage(c, 403, 'The approval must come from the consent page');
+  }
+
+  let form = await c.req.parseBody({ all: true });
+  let params: Record<string, string> = {};
+  for (let [k, v] of Object.entries(form)) {
+    if (typeof v === 'string') {
+      params[k] = v;
+    }
+  }
+  let approvedScopes = ([] as unknown[])
+    .concat(form.scope ?? [])
+    .filter((s): s is string => typeof s === 'string');
+
+  let request = await parseAuthRequest({
+    ...params,
+    scope: approvedScopes.join(' '),
+  });
+  if (typeof request === 'string') {
+    return errorPage(c, 400, request);
+  }
+
+  if (params.decision !== 'approve') {
+    return c.redirect(
+      redirectTo(request.redirectUri, {
+        error: 'access_denied',
+        state: request.state,
+        iss: issuer(c.env),
+      }),
+      302
+    );
+  }
+
+  let code = randomSecret();
+  await c.env.DB.prepare(
+    `INSERT INTO auth_codes (code_hash, client_id, redirect_uri, scope, me, code_challenge,
+        code_challenge_method, expires_at)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'S256', ?7)`
+  )
+    .bind(
+      await sha256Hex(code),
+      request.clientId.toString(),
+      request.redirectUri,
+      request.scopes.join(' '),
+      me(c.env),
+      request.codeChallenge,
+      new Date(Date.now() + CODE_LIFETIME_MS).toISOString()
+    )
+    .run();
+
+  return c.redirect(
+    redirectTo(request.redirectUri, {
+      code,
+      state: request.state,
+      iss: issuer(c.env),
+    }),
+    302
+  );
+});
+
+/** Code redemption for clients that only need the user's identity. */
+indieauth.post('/auth', async (c) => {
+  let form = await c.req.parseBody();
+  if (form.grant_type && form.grant_type !== 'authorization_code') {
+    return tokenError(
+      c,
+      'unsupported_grant_type',
+      'Only authorization_code is supported'
+    );
+  }
+  let row = await redeemCode(c.env, form);
+  if (!row) {
+    return tokenError(
+      c,
+      'invalid_grant',
+      'The code is invalid, expired or already used'
+    );
+  }
+  return c.json({ me: row.me });
+});
+
+indieauth.post('/token', async (c) => {
+  let form = await c.req.parseBody();
+
+  // The older IndieAuth revocation form.
+  if (form.action === 'revoke') {
+    if (typeof form.token === 'string') {
+      await revokeToken(c.env.DB, form.token);
+    }
+    return c.body(null, 200);
+  }
+
+  if (form.grant_type !== 'authorization_code') {
+    return tokenError(
+      c,
+      'unsupported_grant_type',
+      'Only authorization_code is supported'
+    );
+  }
+  let row = await redeemCode(c.env, form);
+  if (!row) {
+    return tokenError(
+      c,
+      'invalid_grant',
+      'The code is invalid, expired or already used'
+    );
+  }
+  if (!row.scope) {
+    return tokenError(
+      c,
+      'invalid_scope',
+      'No scopes were approved; use the authorization endpoint'
+    );
+  }
+
+  let token = await issueToken(c.env.DB, {
+    clientId: row.client_id,
+    scope: row.scope,
+    me: row.me,
+  });
+  return c.json({
+    access_token: token,
+    token_type: 'Bearer',
+    scope: row.scope,
+    me: row.me,
+  });
+});
+
+/** Token revocation. https://www.rfc-editor.org/rfc/rfc7009 */
+indieauth.post('/token/revoke', async (c) => {
+  let form = await c.req.parseBody();
+  if (typeof form.token === 'string') {
+    await revokeToken(c.env.DB, form.token);
+  }
+  return c.body(null, 200);
+});
+
+/** Token verification, as older Micropub servers do it. */
+indieauth.get('/token', async (c) => {
+  let header = c.req.header('Authorization');
+  let token = header?.startsWith('Bearer ') ? header.slice(7).trim() : null;
+  let info = token ? await lookupToken(c.env.DB, token) : null;
+  if (!info) {
+    return tokenError(
+      c,
+      'invalid_token',
+      'The token is invalid, revoked or expired',
+      401
+    );
+  }
+  return c.json({
+    me: info.me,
+    client_id: info.clientId,
+    scope: [...info.scopes].join(' '),
+  });
+});
