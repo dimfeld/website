@@ -70,7 +70,7 @@ The site's home page links these endpoints with `<link rel="micropub">` and rela
   same day is appended to it. "Today" uses `SITE_TIME_ZONE`.
 - **Content:** Markdown, or HTML (kept as is). `post-status=draft` makes a draft. Deleted entries
   return 410 on the site.
-- **Scopes:** `create`, `update`, `delete`, `undelete`, `media`, and `draft` (create drafts only).
+- **Scopes:** `create`, `update`, `delete`, `undelete`, `media`, and `draft` (create drafts only). Reading posts back with `q=source` needs `update`.
 - **Tokens for scripts:** `pnpm create-token [--remote] [--scope "..."] [--description "..."]`
   prints a long-lived token once. The database stores only token hashes.
 
@@ -84,7 +84,7 @@ The site's home page links these endpoints with `<link rel="micropub">` and rela
    (`<team>.cloudflareaccess.com`) and its Application Audience (AUD) tag into `ACCESS_TEAM_DOMAIN`
    and `ACCESS_AUD` in `workers/micropub/wrangler.jsonc`. Until then the consent page refuses
    every request.
-4. Deploy with `pnpm --filter @dimfeld/website-micropub deploy`, or create a Workers Builds project
+4. Deploy with `pnpm --filter @dimfeld/website-micropub run deploy`, or create a Workers Builds project
    with root directory `workers/micropub` and deploy command `npx wrangler deploy`. Do not enable
    builds for non-production branches: a preview would write to the production database.
 

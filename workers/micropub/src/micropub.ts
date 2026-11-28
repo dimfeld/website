@@ -4,6 +4,7 @@ import {
   channelOf,
   entryUrl,
   getEntry,
+  ConflictError,
   insertEntry,
   listEntries,
   localDate,
@@ -23,7 +24,7 @@ type Properties = Record<string, unknown[]>;
 /** A Micropub error response. https://www.w3.org/TR/micropub/#error-response */
 function mpError(
   c: Context<AppEnv>,
-  status: 400 | 401 | 403 | 404 | 410,
+  status: 400 | 401 | 403 | 404 | 409 | 410,
   error: string,
   description: string
 ) {
@@ -215,6 +216,154 @@ async function addUploadedFiles(env: Env, req: ParsedRequest) {
   }
 }
 
+/** How often a write is tried when a concurrent write got in first. */
+const WRITE_ATTEMPTS = 5;
+
+/** A short random pause before a retry, so that concurrent writers do not collide again. */
+function retryPause() {
+  return new Promise((resolve) => setTimeout(resolve, 10 + Math.random() * 40));
+}
+
+function isUniqueViolation(e: unknown) {
+  return String(e).includes('UNIQUE constraint failed');
+}
+
+/**
+ * A YYYY-MM-DD date in the site time zone. A date-only value is kept as is; a timestamp is
+ * converted. Without a value, today.
+ */
+function siteDate(env: Env, value: string | undefined) {
+  if (!value) {
+    return localDate(env.SITE_TIME_ZONE);
+  }
+  let dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  let date = new Date(dateOnly ? `${value}T00:00:00Z` : value);
+  if (Number.isNaN(date.getTime())) {
+    throw new RequestError(400, 'invalid_request', `Invalid date "${value}"`);
+  }
+  if (dateOnly) {
+    // Reject dates such as 2026-02-31, which Date rolls over to March.
+    if (date.toISOString().slice(0, 10) !== value) {
+      throw new RequestError(400, 'invalid_request', `Invalid date "${value}"`);
+    }
+    return value;
+  }
+  return localDate(env.SITE_TIME_ZONE, date);
+}
+
+interface NewContent {
+  publishedAt: string;
+  body: string;
+  status: Entry['status'];
+  tags: string[];
+  summary: string | undefined;
+}
+
+/**
+ * Create the daily update for a date, or append to it when it exists. One update per day. An
+ * append must have the same status as the update, so that draft text never appears in a
+ * published update and the reverse.
+ */
+async function createOrAppendUpdate(env: Env, update: NewContent) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      let existing = await getEntry(env.DB, 'update', update.publishedAt);
+
+      if (existing && existing.status !== 'deleted') {
+        if (existing.status !== update.status) {
+          throw new RequestError(
+            400,
+            'invalid_request',
+            existing.status === 'draft'
+              ? 'The update for this day is a draft. Post this as a draft, or publish the update first.'
+              : 'The update for this day is published. Post this without post-status=draft.'
+          );
+        }
+        existing.bodyMd = joinBody(existing.bodyMd, update.body);
+        existing.tags = [...new Set([...existing.tags, ...update.tags])];
+        existing.updatedAt = localDate(env.SITE_TIME_ZONE);
+        await saveEntry(env.DB, existing);
+        return existing;
+      }
+
+      if (!update.body) {
+        throw new RequestError(
+          400,
+          'invalid_request',
+          'An update needs content'
+        );
+      }
+
+      let meta = update.summary ? { summary: update.summary } : {};
+      if (existing) {
+        // The update for this day was deleted earlier; start it again.
+        Object.assign(existing, {
+          bodyMd: update.body,
+          status: update.status,
+          tags: update.tags,
+          updatedAt: update.publishedAt,
+          meta,
+        });
+        await saveEntry(env.DB, existing);
+        return existing;
+      }
+
+      return await insertEntry(env.DB, {
+        type: 'update',
+        slug: update.publishedAt,
+        title: null,
+        bodyMd: update.body,
+        status: update.status,
+        publishedAt: update.publishedAt,
+        tags: update.tags,
+        meta,
+      });
+    } catch (e) {
+      // Another write changed or created the update meanwhile: read it again and retry.
+      if (
+        attempt < WRITE_ATTEMPTS &&
+        (e instanceof ConflictError || isUniqueViolation(e))
+      ) {
+        await retryPause();
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+
+/** Insert an article or note under a slug that no other entry of its type uses. */
+async function insertWithUniqueSlug(
+  env: Env,
+  type: ContentType,
+  baseSlug: string,
+  title: string,
+  content: NewContent
+) {
+  for (let attempt = 1; ; attempt++) {
+    let slug = await uniqueSlug(env.DB, type, baseSlug);
+    try {
+      return await insertEntry(env.DB, {
+        type,
+        slug,
+        title,
+        bodyMd: content.body,
+        status: content.status,
+        publishedAt: content.publishedAt,
+        tags: content.tags,
+        meta: content.summary ? { summary: content.summary } : {},
+      });
+    } catch (e) {
+      // A concurrent create took the same slug: pick the next free one.
+      if (attempt < WRITE_ATTEMPTS && isUniqueViolation(e)) {
+        await retryPause();
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+
 async function create(
   c: Context<AppEnv>,
   token: TokenInfo,
@@ -231,74 +380,27 @@ async function create(
   let props = req.properties;
   let title = first(props, 'name')?.trim() || undefined;
   let type = typeForCreate(props, title);
-  let status: Entry['status'] =
-    first(props, 'post-status') === 'draft' || !token.scopes.has('create')
-      ? 'draft'
-      : 'published';
-  let published = first(props, 'published');
-  let publishedAt = localDate(
-    env.SITE_TIME_ZONE,
-    published ? new Date(published) : undefined
-  );
-  let body = joinBody(first(props, 'content'), ...photoMarkdown(props));
-  let tags = strings(props, 'category');
-  let summary = first(props, 'summary');
+  let content: NewContent = {
+    publishedAt: siteDate(env, first(props, 'published')),
+    body: joinBody(first(props, 'content'), ...photoMarkdown(props)),
+    status:
+      first(props, 'post-status') === 'draft' || !token.scopes.has('create')
+        ? 'draft'
+        : 'published',
+    tags: strings(props, 'category'),
+    summary: first(props, 'summary'),
+  };
 
-  if (type === 'update') {
-    // One update per day: a second create on the same day appends to it.
-    let existing = await getEntry(env.DB, 'update', publishedAt);
-    if (existing && existing.status !== 'deleted') {
-      existing.bodyMd = joinBody(existing.bodyMd, body);
-      existing.tags = [...new Set([...existing.tags, ...tags])];
-      existing.updatedAt = localDate(env.SITE_TIME_ZONE);
-      if (status === 'published') {
-        existing.status = 'published';
-      }
-      await saveEntry(env.DB, existing);
-      c.executionCtx.waitUntil(purgeSiteCache(env));
-      return c.body(null, 201, { Location: entryUrl(env.SITE_URL, existing) });
-    }
-  }
-
-  if (!body && type === 'update') {
-    throw new RequestError(400, 'invalid_request', 'An update needs content');
-  }
-
-  let slug =
+  let entry =
     type === 'update'
-      ? publishedAt
-      : await uniqueSlug(
-          env.DB,
+      ? await createOrAppendUpdate(env, content)
+      : await insertWithUniqueSlug(
+          env,
           type,
-          slugify(first(props, 'mp-slug') || title || 'untitled')
+          slugify(first(props, 'mp-slug') || title || 'untitled'),
+          title ?? 'Untitled',
+          content
         );
-
-  let entry: Entry;
-  let existingUpdate =
-    type === 'update' ? await getEntry(env.DB, 'update', slug) : null;
-  if (existingUpdate) {
-    // Today's update was deleted earlier; start it again.
-    Object.assign(existingUpdate, {
-      bodyMd: body,
-      status,
-      tags,
-      updatedAt: publishedAt,
-      meta: summary ? { summary } : {},
-    });
-    await saveEntry(env.DB, existingUpdate);
-    entry = existingUpdate;
-  } else {
-    entry = await insertEntry(env.DB, {
-      type,
-      slug,
-      title: type === 'update' ? null : (title ?? slug),
-      bodyMd: body,
-      status,
-      publishedAt,
-      tags,
-      meta: summary ? { summary } : {},
-    });
-  }
 
   c.executionCtx.waitUntil(purgeSiteCache(env));
   return c.body(null, 201, { Location: entryUrl(env.SITE_URL, entry) });
@@ -347,7 +449,7 @@ function applyUpdate(env: Env, entry: Entry, req: ParsedRequest) {
           'The date of an update cannot change'
         );
       }
-      entry.publishedAt = localDate(env.SITE_TIME_ZONE, new Date(value ?? ''));
+      entry.publishedAt = siteDate(env, value);
     } else {
       throw new RequestError(
         400,
@@ -432,7 +534,7 @@ async function handleAction(
       entry.status = 'deleted';
     }
   } else if (req.action === 'undelete') {
-    requireScope(token, 'undelete', 'delete');
+    requireScope(token, 'undelete');
     if (entry.status === 'deleted') {
       let { statusBeforeDelete, ...meta } = entry.meta;
       entry.status = statusBeforeDelete === 'draft' ? 'draft' : 'published';
@@ -472,7 +574,7 @@ function sourceOf(env: Env, entry: Entry) {
   return { type: ['h-entry'], properties };
 }
 
-async function query(c: Context<AppEnv>) {
+async function query(c: Context<AppEnv>, token: TokenInfo) {
   let env = c.env;
   let q = c.req.query('q');
   let config = {
@@ -494,6 +596,8 @@ async function query(c: Context<AppEnv>) {
   } else if (q === 'channel') {
     return c.json({ channels: config.channels });
   } else if (q === 'source') {
+    // Source data includes drafts and full text, so only clients that may edit can read it.
+    requireScope(token, 'update');
     let url = c.req.query('url');
     if (url) {
       let entry = await findEntry(env, url);
@@ -539,7 +643,7 @@ micropub.get('/', async (c) => {
     return mpError(c, 401, 'unauthorized', 'A valid access token is required');
   }
   try {
-    return await query(c);
+    return await query(c, token);
   } catch (e) {
     if (e instanceof RequestError) {
       return mpError(c, e.status, e.error, e.message);
@@ -568,6 +672,9 @@ micropub.post('/', async (c) => {
   } catch (e) {
     if (e instanceof RequestError) {
       return mpError(c, e.status, e.error, e.message);
+    }
+    if (e instanceof ConflictError) {
+      return mpError(c, 409, 'conflict', e.message);
     }
     if (e instanceof MediaError) {
       return mpError(c, 400, 'invalid_request', e.message);

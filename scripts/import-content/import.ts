@@ -274,6 +274,7 @@ async function write(entries: Entry[]) {
         tags = excluded.tags,
         meta = excluded.meta,
         source = excluded.source,
+        revision = content.revision + 1,
         modified_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
     `);
 

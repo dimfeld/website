@@ -19,6 +19,9 @@ app.use('/micropub', apiCors);
 app.use('/media', apiCors);
 app.use('/token', apiCors);
 app.use('/token/revoke', apiCors);
+// Discovery, and code redemption for identity-only clients (POST /auth). Not /auth/consent.
+app.use('/.well-known/oauth-authorization-server', apiCors);
+app.use('/auth', apiCors);
 
 app.route('/micropub', micropub);
 app.route('/media', media);

@@ -14,6 +14,15 @@ export interface Entry {
   tags: string[];
   meta: Record<string, unknown>;
   source: string;
+  /** Increases on every write. Saves check it, so concurrent edits do not overwrite each other. */
+  revision: number;
+}
+
+/** Thrown when an entry changed between reading and saving it. */
+export class ConflictError extends Error {
+  constructor() {
+    super('The post changed while this request was saving it');
+  }
 }
 
 interface Row {
@@ -28,10 +37,11 @@ interface Row {
   tags: string;
   meta: string;
   source: string;
+  revision: number;
 }
 
 const COLUMNS =
-  'id, type, slug, title, body_md, status, published_at, updated_at, tags, meta, source';
+  'id, type, slug, title, body_md, status, published_at, updated_at, tags, meta, source, revision';
 
 function fromRow(row: Row): Entry {
   return {
@@ -46,6 +56,7 @@ function fromRow(row: Row): Entry {
     tags: JSON.parse(row.tags),
     meta: JSON.parse(row.meta),
     source: row.source,
+    revision: row.revision,
   };
 }
 
@@ -186,17 +197,22 @@ export async function insertEntry(db: D1Database, entry: NewEntry) {
   return fromRow(row!);
 }
 
-/** Save changes to an entry. The HTML is always rendered again. */
+/**
+ * Save changes to an entry. The HTML is always rendered again. Throws ConflictError when the
+ * entry was changed by another write since it was read.
+ */
 export async function saveEntry(db: D1Database, entry: Entry) {
-  await db
+  let result = await db
     .prepare(
-      `UPDATE content SET title = ?2, body_md = ?3, body_html = ?4, renderer_version = ?5,
-          status = ?6, published_at = ?7, updated_at = ?8, tags = ?9, meta = ?10,
+      `UPDATE content SET title = ?3, body_md = ?4, body_html = ?5, renderer_version = ?6,
+          status = ?7, published_at = ?8, updated_at = ?9, tags = ?10, meta = ?11,
+          revision = revision + 1,
           modified_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-        WHERE id = ?1`
+        WHERE id = ?1 AND revision = ?2`
     )
     .bind(
       entry.id,
+      entry.revision,
       entry.title,
       entry.bodyMd,
       renderHtml(entry.type, entry.slug, entry.bodyMd),
@@ -208,6 +224,10 @@ export async function saveEntry(db: D1Database, entry: Entry) {
       JSON.stringify(entry.meta)
     )
     .run();
+  if (result.meta.changes !== 1) {
+    throw new ConflictError();
+  }
+  entry.revision += 1;
 }
 
 /** Recent entries, newest first, for `q=source` without a URL. */

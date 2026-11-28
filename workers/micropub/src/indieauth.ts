@@ -115,11 +115,47 @@ interface ClientInfo {
 }
 
 /** The client's metadata: a JSON document, or `<link rel="redirect_uri">` tags in HTML. */
-async function fetchClientInfo(clientId: URL): Promise<ClientInfo> {
+/** At most this much of a client's metadata document is read. */
+const MAX_CLIENT_DOC_BYTES = 512 * 1024;
+
+/** Read a response body as text, but stop after `limit` bytes. */
+async function readLimited(response: Response, limit: number) {
+  let reader = response.body?.getReader();
+  if (!reader) {
+    return '';
+  }
+  let chunks: Uint8Array[] = [];
+  let size = 0;
+  while (size < limit) {
+    let { done, value } = await reader.read();
+    if (done || !value) {
+      break;
+    }
+    chunks.push(value);
+    size += value.byteLength;
+  }
+  await reader.cancel();
+  let bytes = new Uint8Array(size);
+  let offset = 0;
+  for (let chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes.subarray(0, limit));
+}
+
+/**
+ * The client's metadata, fetched from its client_id URL without following redirects: a JSON
+ * document whose client_id matches, or `<link rel="redirect_uri">` tags in an HTML page.
+ */
+async function fetchClientInfo(
+  clientId: URL,
+  clientIdRaw: string
+): Promise<ClientInfo> {
   try {
     let response = await fetch(clientId, {
       headers: { Accept: 'application/json, text/html;q=0.9' },
-      redirect: 'follow',
+      redirect: 'manual',
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) {
@@ -127,13 +163,26 @@ async function fetchClientInfo(clientId: URL): Promise<ClientInfo> {
     }
 
     let type = response.headers.get('Content-Type') ?? '';
-    let text = (await response.text()).slice(0, 512 * 1024);
+    let text = await readLimited(response, MAX_CLIENT_DOC_BYTES);
     if (type.includes('json')) {
       let json = JSON.parse(text) as {
-        client_name?: string;
-        redirect_uris?: string[];
+        client_id?: unknown;
+        client_name?: unknown;
+        redirect_uris?: unknown;
       };
-      return { name: json.client_name, redirectUris: json.redirect_uris ?? [] };
+      // The document must describe this client.
+      if (
+        json.client_id !== clientIdRaw &&
+        json.client_id !== clientId.toString()
+      ) {
+        return { redirectUris: [] };
+      }
+      let redirectUris = Array.isArray(json.redirect_uris)
+        ? json.redirect_uris.filter((u): u is string => typeof u === 'string')
+        : [];
+      let name =
+        typeof json.client_name === 'string' ? json.client_name : undefined;
+      return { name, redirectUris };
     }
 
     let redirectUris = Array.from(
@@ -141,7 +190,7 @@ async function fetchClientInfo(clientId: URL): Promise<ClientInfo> {
       (m) => m[0].match(/\bhref=["']?([^"'\s>]+)/i)?.[1]
     )
       .filter((href): href is string => Boolean(href))
-      .map((href) => new URL(href, response.url).toString());
+      .map((href) => new URL(href, clientId).toString());
     let name = text.match(/<title>([^<]{1,100})<\/title>/i)?.[1]?.trim();
     return { name, redirectUris };
   } catch {
@@ -152,12 +201,13 @@ async function fetchClientInfo(clientId: URL): Promise<ClientInfo> {
 /** A redirect URI is allowed on the client's own host, or when the client's metadata lists it. */
 async function checkRedirectUri(
   clientId: URL,
+  clientIdRaw: string,
   redirectUri: string | undefined
 ) {
   if (!redirectUri) {
     return { ok: false as const, client: { redirectUris: [] } };
   }
-  let client = await fetchClientInfo(clientId);
+  let client = await fetchClientInfo(clientId, clientIdRaw);
   try {
     let redirect = new URL(redirectUri);
     if (redirect.origin === clientId.origin) {
@@ -171,6 +221,8 @@ async function checkRedirectUri(
 
 interface AuthRequest {
   clientId: URL;
+  /** The client_id exactly as the client sent it. The token request must send the same value. */
+  clientIdRaw: string;
   redirectUri: string;
   state: string;
   codeChallenge: string;
@@ -188,7 +240,11 @@ async function parseAuthRequest(params: Record<string, string | undefined>) {
   if (!clientId) {
     return 'Missing or invalid client_id';
   }
-  let redirect = await checkRedirectUri(clientId, params.redirect_uri);
+  let redirect = await checkRedirectUri(
+    clientId,
+    params.client_id!,
+    params.redirect_uri
+  );
   if (!redirect.ok) {
     return 'The redirect_uri does not belong to this client';
   }
@@ -204,6 +260,7 @@ async function parseAuthRequest(params: Record<string, string | undefined>) {
 
   return {
     clientId,
+    clientIdRaw: params.client_id!,
     redirectUri: params.redirect_uri!,
     state: params.state,
     codeChallenge: params.code_challenge,
@@ -222,37 +279,28 @@ function redirectTo(base: string, params: Record<string, string>) {
 
 /** Check a code, its client, its redirect URI and the PKCE verifier, and mark it used. */
 async function redeemCode(env: Env, form: Record<string, unknown>) {
-  let code = typeof form.code === 'string' ? form.code : '';
-  let verifier =
-    typeof form.code_verifier === 'string' ? form.code_verifier : '';
+  let text = (key: string) =>
+    typeof form[key] === 'string' ? (form[key] as string) : '';
+  let code = text('code');
+  let verifier = text('code_verifier');
   if (!code || !verifier) {
     return null;
   }
 
-  let row = await env.DB.prepare(
+  // Only a request with the right client, redirect URI and PKCE verifier uses up the code.
+  return env.DB.prepare(
     `UPDATE auth_codes SET used_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-      WHERE code_hash = ?1 AND used_at IS NULL
-        AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-      RETURNING client_id, redirect_uri, scope, me, code_challenge`
+      WHERE code_hash = ?1 AND client_id = ?2 AND redirect_uri = ?3 AND code_challenge = ?4
+        AND used_at IS NULL AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      RETURNING client_id, scope, me`
   )
-    .bind(await sha256Hex(code))
-    .first<{
-      client_id: string;
-      redirect_uri: string;
-      scope: string;
-      me: string;
-      code_challenge: string;
-    }>();
-
-  if (
-    !row ||
-    row.client_id !== form.client_id ||
-    row.redirect_uri !== form.redirect_uri ||
-    (await pkceChallenge(verifier)) !== row.code_challenge
-  ) {
-    return null;
-  }
-  return row;
+    .bind(
+      await sha256Hex(code),
+      text('client_id'),
+      text('redirect_uri'),
+      await pkceChallenge(verifier)
+    )
+    .first<{ client_id: string; scope: string; me: string }>();
 }
 
 function tokenError(
@@ -265,6 +313,16 @@ function tokenError(
 }
 
 export const indieauth = new Hono<AppEnv>();
+
+// Other sites must not show the consent page in a frame, where a click could approve a request
+// without the user seeing it.
+for (let path of ['/auth', '/auth/consent']) {
+  indieauth.use(path, async (c, next) => {
+    await next();
+    c.res.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
+    c.res.headers.set('X-Frame-Options', 'DENY');
+  });
+}
 
 /** Authorization server metadata. https://indieauth.spec.indieweb.org/#indieauth-server-metadata */
 indieauth.get('/.well-known/oauth-authorization-server', (c) => {
@@ -334,7 +392,7 @@ indieauth.get('/auth/consent', async (c) => {
     page(
       `Sign in to ${clientName}`,
       `<h1>Allow <code>${escapeHtml(clientName)}</code> to use ${escapeHtml(me(c.env))}?</h1>
-<p>App: <code>${escapeHtml(request.clientId.toString())}</code><br>
+<p>App: <code>${escapeHtml(request.clientIdRaw)}</code><br>
 Returns to: <code>${escapeHtml(request.redirectUri)}</code><br>
 Signed in to Cloudflare Access as <code>${escapeHtml(access.email)}</code></p>
 <form method="post" action="/auth/consent">
@@ -398,7 +456,7 @@ indieauth.post('/auth/consent', async (c) => {
   )
     .bind(
       await sha256Hex(code),
-      request.clientId.toString(),
+      request.clientIdRaw,
       request.redirectUri,
       request.scopes.join(' '),
       me(c.env),
