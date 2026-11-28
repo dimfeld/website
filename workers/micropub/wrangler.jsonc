@@ -19,8 +19,8 @@
     "SITE_TIME_ZONE": "Pacific/Honolulu",
     // Cloudflare Access protects /auth/consent. Both values are on the Access application.
     // Until they are set, the consent page refuses every request.
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": "",
+    "ACCESS_TEAM_DOMAIN": "dimfeld.cloudflareaccess.com",
+    "ACCESS_AUD": "42d8242db921b6cea7404dc3db45067fffced8db23453c3616ec29a4447d398f",
   },
   // Secrets (wrangler secret put): PURGE_SECRET, shared with the site Worker.
   "d1_databases": [
