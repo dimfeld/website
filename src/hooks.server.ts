@@ -1,14 +1,12 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
-import { waitUntil } from 'cloudflare:workers';
-import { contentVersion } from '#lib/server/content.js';
 
-/** How long browsers keep a page. Short, so that new content shows up soon. */
-const BROWSER_MAX_AGE = 60;
-/** Change this to stop using every cached page, for example after a change to the key format. */
-const CACHE_KEY_FORMAT = 2;
-/** How long the edge cache keeps a page. Any content change makes it stale sooner. */
-const EDGE_MAX_AGE = 7 * 24 * 60 * 60;
+/**
+ * Pages that render on request are cached by Workers Cache, in front of the Worker
+ * (`cache.enabled` in wrangler.jsonc). Browsers keep a page for a minute; the shared cache keeps
+ * it until it expires or a publish purges it.
+ */
+const PAGE_CACHE_CONTROL = `public, max-age=60, s-maxage=${7 * 24 * 60 * 60}`;
 
 /**
  * Proxy the Plausible analytics script and events through this site, so that ad blockers do
@@ -47,63 +45,6 @@ async function plausibleProxy(request: Request, pathname: string) {
   }
 }
 
-/** The edge cache for this data center. It is missing in some local setups. */
-function edgeCache(): Cache | undefined {
-  return typeof caches !== 'undefined'
-    ? (caches as CacheStorage & { default?: Cache }).default
-    : undefined;
-}
-
-/**
- * Pages that render on request are cached at the edge. The cache key holds the content version
- * from the database, so a change to any content makes every cached page stale without a purge.
- */
-async function cachedResolve(
-  event: Parameters<Handle>[0]['event'],
-  resolve: Parameters<Handle>[0]['resolve']
-) {
-  let cache = dev ? undefined : edgeCache();
-  let { request } = event;
-  // Use the raw request URL. SvelteKit removes the `/__data.json` suffix from `event.url`, so
-  // `event.url` is the same for a page and for the JSON data that client navigation loads.
-  let url = new URL(request.url);
-  if (
-    !cache ||
-    request.method !== 'GET' ||
-    url.pathname.endsWith('.og-image.png')
-  ) {
-    return resolve(event);
-  }
-
-  let version = await contentVersion();
-  let cacheKey = new Request(
-    `${url.origin}/__page-cache/${CACHE_KEY_FORMAT}/${encodeURIComponent(version)}${url.pathname}${url.search}`
-  );
-
-  let cached = await cache.match(cacheKey);
-  if (cached) {
-    let response = new Response(cached.body, cached);
-    response.headers.set('Cache-Control', `public, max-age=${BROWSER_MAX_AGE}`);
-    response.headers.set('X-Page-Cache', 'hit');
-    return response;
-  }
-
-  let response = await resolve(event);
-  if (response.status !== 200 || response.headers.has('Set-Cookie')) {
-    return response;
-  }
-
-  response = new Response(response.body, response);
-  response.headers.set('Cache-Control', `public, max-age=${BROWSER_MAX_AGE}`);
-  response.headers.set('X-Page-Cache', 'miss');
-
-  let toCache = response.clone();
-  toCache.headers.set('Cache-Control', `public, max-age=${EDGE_MAX_AGE}`);
-  waitUntil(cache.put(cacheKey, toCache));
-
-  return response;
-}
-
 export const handle: Handle = async ({ event, resolve }) => {
   if (event.url.pathname.startsWith('/plas/')) {
     let response = await plausibleProxy(event.request, event.url.pathname);
@@ -112,5 +53,24 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
   }
 
-  return cachedResolve(event, resolve);
+  let response = await resolve(event);
+
+  // SvelteKit marks the JSON data for client navigation (`/__data.json`) as `private, no-store`.
+  // This site has no per-user data, so that data is cached like the pages. The query string,
+  // which SvelteKit uses to say what to load again, is part of the cache key.
+  let isData = new URL(event.request.url).pathname.endsWith('/__data.json');
+  let cacheControl = response.headers.get('Cache-Control');
+
+  if (
+    !dev &&
+    event.request.method === 'GET' &&
+    response.status === 200 &&
+    (!cacheControl || (isData && cacheControl === 'private, no-store')) &&
+    !response.headers.has('Set-Cookie')
+  ) {
+    response = new Response(response.body, response);
+    response.headers.set('Cache-Control', PAGE_CACHE_CONTROL);
+  }
+
+  return response;
 };

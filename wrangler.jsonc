@@ -6,6 +6,9 @@
   // Preview URLs (on workers.dev) for Workers Builds on non-production branches. Production is
   // served only on the custom domains below.
   "preview_urls": true,
+  // Workers Cache: a cache in front of the Worker that follows the Cache-Control headers it
+  // sends (see hooks.server.ts). A cache hit does not run the Worker.
+  "cache": { "enabled": true },
   "observability": {
     "enabled": true,
   },
@@ -28,6 +31,7 @@
   // reads content, so previews use the production database and bucket to show real content.
   // Use separate resources here once previews can write content.
   "previews": {
+    "cache": { "enabled": true },
     "d1_databases": [
       {
         "binding": "DB",

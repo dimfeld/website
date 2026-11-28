@@ -194,14 +194,3 @@ export async function journalCounts() {
   }
   return counts;
 }
-
-/**
- * A value that changes whenever any content changes. Page caches use it in their keys, so a
- * change to content makes every cached page stale at once.
- */
-export async function contentVersion() {
-  let row = await env.DB.prepare(
-    `SELECT value FROM site_state WHERE key = 'content_version'`
-  ).first<{ value: string }>();
-  return row?.value ?? '0';
-}

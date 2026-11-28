@@ -127,61 +127,40 @@ function pngResponse(body: BodyInit, hash: string) {
   };
 
   if (!dev) {
-    headers['Cache-Control'] = 'public, max-age=86400';
+    // Workers Cache (in front of the Worker) keeps cards for 30 days, or until a publish purges
+    // the cache. Browsers keep them for a day.
+    headers['Cache-Control'] = 'public, max-age=86400, s-maxage=2592000';
   }
 
   return new Response(body, { headers });
 }
 
-/** The edge cache for this data center. It is missing in some test environments. */
-function edgeCache(): Cache | undefined {
-  return typeof caches !== 'undefined'
-    ? (caches as CacheStorage & { default?: Cache }).default
-    : undefined;
-}
-
 /**
- * Return the social card PNG for a post. The lookup order is the edge cache, then R2 (if
- * configured), then a new render. Keys are hashes of the card contents, so a changed title or
- * date makes a new image and the old entries expire on their own.
+ * Return the social card PNG for a post: from R2 when an `OG_IMAGES` binding exists and the card
+ * is stored there, otherwise a new render. Keys are hashes of the card contents, so a changed
+ * title or date makes a new image.
  */
-export async function serveCardImage(post: Post, requestUrl: URL) {
+export async function serveCardImage(post: Post) {
   let inputs = cardInputs(post);
   let hash = await cacheKey(inputs);
-  let cache = dev ? undefined : edgeCache();
   let bucket = r2Bucket();
-  let cacheRequest = new Request(
-    `${requestUrl.origin}/__og-image-cache/${hash}.png`
-  );
 
-  let cached = await cache?.match(cacheRequest);
-  if (cached) {
-    return pngResponse(cached.body!, hash);
-  }
-
-  let png: ArrayBuffer;
   let stored = await bucket?.get(`og-image/${hash}.png`);
   if (stored) {
-    png = await stored.arrayBuffer();
-  } else {
-    let rendered = await renderCard(inputs);
-    png = rendered.buffer.slice(
-      rendered.byteOffset,
-      rendered.byteOffset + rendered.byteLength
-    ) as ArrayBuffer;
-    if (bucket) {
-      waitUntil(
-        bucket.put(`og-image/${hash}.png`, png, {
-          httpMetadata: { contentType: 'image/png' },
-        })
-      );
-    }
+    return pngResponse(stored.body, hash);
   }
 
-  if (cache) {
-    let toCache = pngResponse(png.slice(0), hash);
-    toCache.headers.set('Cache-Control', 'public, max-age=2592000');
-    waitUntil(cache.put(cacheRequest, toCache));
+  let rendered = await renderCard(inputs);
+  let png = rendered.buffer.slice(
+    rendered.byteOffset,
+    rendered.byteOffset + rendered.byteLength
+  ) as ArrayBuffer;
+  if (bucket) {
+    waitUntil(
+      bucket.put(`og-image/${hash}.png`, png, {
+        httpMetadata: { contentType: 'image/png' },
+      })
+    );
   }
 
   return pngResponse(png, hash);

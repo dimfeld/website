@@ -4,11 +4,11 @@ import { getContent } from '#lib/server/content.js';
 
 export const prerender = false;
 
-export const GET: RequestHandler = async function GET({ params, url }) {
+export const GET: RequestHandler = async function GET({ params }) {
   let entry = await getContent('post', params.id!);
   if (!entry) {
     error(404, 'Not found');
   }
 
-  return serveCardImage(entry, url);
+  return serveCardImage(entry);
 };
