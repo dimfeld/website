@@ -1,8 +1,12 @@
 lockfileVersion: '9.0'
 
 settings:
+  autoDedupe: true
   autoInstallPeers: true
+  dedupeInjectedDeps: true
+  dedupePeerDependents: true
   excludeLinksFromLockfile: false
+  linkWorkspacePackages: false
 
 importers:
 
@@ -77,10 +81,10 @@ importers:
         version: 7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2))
       '@tailwindcss/forms':
         specifier: ^0.5.2
-        version: 0.5.2(tailwindcss@3.0.24(postcss@8.4.14)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)))
+        version: 0.5.2(tailwindcss@3.0.24(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)))
       '@tailwindcss/typography':
         specifier: ^0.5.9
-        version: 0.5.9(tailwindcss@3.0.24(postcss@8.4.14)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)))
+        version: 0.5.9(tailwindcss@3.0.24(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)))
       '@types/lodash-es':
         specifier: ~4.17.5
         version: 4.17.5
@@ -95,10 +99,10 @@ importers:
         version: 0.0.28
       autoprefixer:
         specifier: ^10.2.6
-        version: 10.2.6(postcss@8.4.14)
+        version: 10.2.6(postcss@8.5.34)
       cssnano:
         specifier: ^5.0.6
-        version: 5.0.6(postcss@8.4.14)
+        version: 5.0.6(postcss@8.5.34)
       npm-run-all:
         specifier: ^4.1.5
         version: 4.1.5
@@ -110,19 +114,19 @@ importers:
         version: 1.95.0
       postcss:
         specifier: ^8.4.14
-        version: 8.4.14
+        version: 8.5.34
       postcss-cli:
         specifier: ^8.3.1
-        version: 8.3.1(postcss@8.4.14)
+        version: 8.3.1(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3))
       postcss-import:
         specifier: ^14.1.0
-        version: 14.1.0(postcss@8.4.14)
+        version: 14.1.0(postcss@8.5.34)
       postcss-nested:
         specifier: ^5.0.5
-        version: 5.0.5(postcss@8.4.14)
+        version: 5.0.6(postcss@8.5.34)
       postcss-url:
         specifier: ^10.1.3
-        version: 10.1.3(postcss@8.4.14)
+        version: 10.1.3(postcss@8.5.34)
       rimraf:
         specifier: ^3.0.2
         version: 3.0.2
@@ -137,7 +141,7 @@ importers:
         version: 0.1.4
       tailwindcss:
         specifier: ^3.0.24
-        version: 3.0.24(postcss@8.4.14)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3))
+        version: 3.0.24(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3))
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -598,9 +602,6 @@ packages:
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
     engines: {node: '>=6.0.0'}
-
-  '@jridgewell/sourcemap-codec@1.4.14':
-    resolution: {integrity: sha512-XPSJHWmi394fuUuzDnGz1wiKqWfo1yXecHQMRf2l6hztTO+nPru658AyDngaBe7isIxEkRsPR3FZh+s7iVa4Uw==}
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
@@ -1126,7 +1127,7 @@ packages:
     engines: {node: '>= 8.0.0'}
 
   alphanum-sort@1.0.2:
-    resolution: {integrity: sha1-l6ERlkmyEa0zaR2fn0hqjsn74KM=}
+    resolution: {integrity: sha512-0FcBfdcmaumGPQ0qPn7Q5qTgz/ooXgIyp1rf8ik5bGX8mpE2YHjC0P/eyQvxu1GURYQgq9ozf2mteQ5ZD9YiyQ==}
 
   ansi-regex@5.0.0:
     resolution: {integrity: sha512-bY6fj56OUQ0hU1KjFNDQuJFezqKdrAyFdIevADiqrWHwSlbmBNMHp5ak2f40Pm8JTFyM2mqxkG6ngkHO11f/lg==}
@@ -1216,9 +1217,6 @@ packages:
   caniuse-api@3.0.0:
     resolution: {integrity: sha512-bsTwuIg/BZZK/vreVTYYbSWoe2F+71P7K5QGEX+pT250DZbfU1MQ5prOKpPR+LL6uWKK3KMwMCAS74QB3Um1uw==}
 
-  caniuse-lite@1.0.30001235:
-    resolution: {integrity: sha512-zWEwIVqnzPkSAXOUlQnPW2oKoYb2aLQ4Q5ejdjBcnH63rfypaW34CxaeBn1VMya2XaEU3P/R2qHpWyj+l0BT1A==}
-
   caniuse-lite@1.0.30001237:
     resolution: {integrity: sha512-pDHgRndit6p1NR2GhzMbQ6CkRrp4VKuSsqbcLeOQppYPKOYkKT/6ZvZDvKJUqcmtyWIAHuZq3SVS2vc1egCZzw==}
 
@@ -1240,10 +1238,6 @@ packages:
   cheerio@1.2.0:
     resolution: {integrity: sha512-WDrybc/gKFpTYQutKIK6UvfcuxijIZfMfXaYm8NMsPQxSYvf+13fXUJ4rztGGbJcBQ/GF55gvrZ0Bc0bj/mqvg==}
     engines: {node: '>=20.18.1'}
-
-  chokidar@3.5.1:
-    resolution: {integrity: sha512-9+s+Od+W0VJJzawDma/gvBNQqkTiqYTWLuZoyAsivsI4AaWTCzHG06/TMjsf1cYe9Cb97UCEhjz7HvnPk2p/tw==}
-    engines: {node: '>= 8.10.0'}
 
   chokidar@3.5.3:
     resolution: {integrity: sha512-Dr3sfKRP6oTcjf2JmUmFJfeVMvXBdegxB0iVQ5eb2V10uFJUCAS8OByZdVAyVb8xXNz3GjjTgj9kLWsZTqE6kw==}
@@ -1291,7 +1285,7 @@ packages:
     engines: {node: '>= 10'}
 
   concat-map@0.0.1:
-    resolution: {integrity: sha1-2Klr13/Wjfd5OnMDajug1UBdR3s=}
+    resolution: {integrity: sha512-/Srv4dswyQNBfohGpz9o6Yb3Gz3SrUDqBH5rTuhGR7ahtlbYKnVxw2bCFMRljaA7EXHaXZ8wsHdodFvbkhKmqg==}
 
   cookie@1.1.1:
     resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
@@ -1313,7 +1307,7 @@ packages:
     engines: {node: '>=4.8'}
 
   css-color-names@0.0.4:
-    resolution: {integrity: sha1-gIrcLnnPhHOAabZGyyDsJ762KeA=}
+    resolution: {integrity: sha512-zj5D7X1U2h2zsXOAM8EyUREBnnts6H+Jm+d1M2DbiQQcUtnqgQsMrdo8JW9R80YFUmIdBZeMu5wvYM7hcgWP/Q==}
 
   css-color-names@1.0.1:
     resolution: {integrity: sha512-/loXYOch1qU1biStIFsHH8SxTmOseh1IJqFvy8IujXOm1h+QjUdDhkzOrR5HG8K8mlxREj0yfi8ewCHx0eMxzA==}
@@ -1370,7 +1364,7 @@ packages:
     engines: {node: '>=8.0.0'}
 
   cuint@0.2.2:
-    resolution: {integrity: sha1-QICG1AlVDCYxFVYZ6fp7ytw7mRs=}
+    resolution: {integrity: sha512-d4ZVpCW31eWwCMe1YT3ur7mUDnTXbgwyzaL320DrcRT45rfjYxkt5QWLrmOJ+/UEAI2+fQgKe/fCjR8l4TpRgw==}
 
   date-fns@2.16.1:
     resolution: {integrity: sha512-sAJVKx/FqrLYHAQeN7VpJrPhagZc9R4ImZIWYRFZaaohR3KzmuK88touwsSwSVT8Qcbd4zoDsnGfX4GFB4imyQ==}
@@ -1433,9 +1427,6 @@ packages:
 
   dom-serializer@2.0.0:
     resolution: {integrity: sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg==}
-
-  domelementtype@2.2.0:
-    resolution: {integrity: sha512-DtBMo82pv1dFtUmHyr48beiuq792Sxohr+8Hm9zoxklYPfa6n0Z3Byjj2IV7bmr2IyqClnqEQhfgHJJ5QF0R5A==}
 
   domelementtype@2.3.0:
     resolution: {integrity: sha512-OLETBj6w0OsagBwdXnPdN0cnMfF9opN69co+7ZrbfPGrdpPVNBUj02spi6B1N7wChLQiPn4CSH/zJvXw56gmHw==}
@@ -1529,7 +1520,7 @@ packages:
     engines: {node: '>=6'}
 
   escape-string-regexp@1.0.5:
-    resolution: {integrity: sha1-G2HAViGQqN/2rjuyzwIAyhMLhtQ=}
+    resolution: {integrity: sha512-vbRorB5FUQWvla16U8R/qgaFIya2qGzwDrNmCZuYKrbdSUMG6I1ZCGQRefkRVhuOkIGVne7BQ35DSfo1qvJqFg==}
     engines: {node: '>=0.8.0'}
 
   esm-env@1.2.2:
@@ -1594,20 +1585,12 @@ packages:
     engines: {node: '>=10'}
 
   fs.realpath@1.0.0:
-    resolution: {integrity: sha1-FQStJSMVjKpA20onh8sBQRmU6k8=}
-
-  fsevents@2.3.2:
-    resolution: {integrity: sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==}
-    engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
-    os: [darwin]
+    resolution: {integrity: sha512-OO0pH2lK6a0hZnAdau5ItzHPI6pUlvI7jMVnxUQRtw4owF2wk8lOSabtGDCTP4Ggrg2MbGnWO9X8K1t4+fGMDw==}
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
-
-  function-bind@1.1.1:
-    resolution: {integrity: sha512-yIovAzMX49sF8Yl58fSCWJ5svSLuaibPxXQJFLmBObTuCr0Mf1KiPopGM9NiFjiYBCbfaa2Fh6breQ6ANVTI0A==}
 
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
@@ -1638,6 +1621,7 @@ packages:
 
   glob@7.2.0:
     resolution: {integrity: sha512-lmLf6gtyrPq8tTjSmrO94wBeQbFR3HbLHbuyD69wuyQkImp2hWqMGB47OX65FBkPffO641IP9jWa1z4ivqG26Q==}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   globby@11.0.3:
     resolution: {integrity: sha512-ffdmosjA807y7+lA1NM0jELARVmYul/715xiILEjo3hBLPTcirgQNnXECn5g3mtR8TOLCVbkfua1Hpen25/Xcg==}
@@ -1650,23 +1634,13 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
 
-  graceful-fs@4.2.4:
-    resolution: {integrity: sha512-WjKPNJF79dtJAVniUlGGWHYGz2jWxT6VhN/4m1NdkbZ2nOsEF+cI1Edgql5zCRhs/VsQYRvrXctxktVXZUkixw==}
-
-  graceful-fs@4.2.6:
-    resolution: {integrity: sha512-nTnJ528pbqxYanhpDYsi4Rd8MAeaBA67+RZ10CM1m3bTAVFEDcd5AuA4a6W5YkGZ1iNXHzZz8T6TBKLeBuNriQ==}
-
   has-flag@3.0.0:
-    resolution: {integrity: sha1-tdRU3CGZriJWmfNGfloH87lVuv0=}
+    resolution: {integrity: sha512-sKJf1+ceQBr4SMkvQnBDNDtf4TXpVhVGateu0t918bl30FnbE2m4vNLX+VWe/dpjlb+HugGYzW7uQXH98HPEYw==}
     engines: {node: '>=4'}
 
   has-flag@4.0.0:
     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
     engines: {node: '>=8'}
-
-  has-symbols@1.0.1:
-    resolution: {integrity: sha512-PLcsoqu++dmEIZB+6totNFKq/7Do+Z0u4oT0zKOJNl3lYK6vGwwu2hjHs+68OEZbTjiUE9bgOABXbP/GvrS0Kg==}
-    engines: {node: '>= 0.4'}
 
   has-symbols@1.1.0:
     resolution: {integrity: sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ==}
@@ -1697,10 +1671,10 @@ packages:
     resolution: {integrity: sha512-mxIDAb9Lsm6DoOJ7xH+5+X4y1LU/4Hi50L9C5sIswK3JzULS4bwk1FvjdBgvYR4bzT4tuUQiC15FE2f5HbLvYw==}
 
   hsl-regex@1.0.0:
-    resolution: {integrity: sha1-1JMwx4ntgZ4nakwNJy3/owsY/m4=}
+    resolution: {integrity: sha512-M5ezZw4LzXbBKMruP+BNANf0k+19hDQMgpzBIYnya//Al+fjNct9Wf3b1WedLqdEs2hKBvxq/jh+DsHJLj0F9A==}
 
   hsla-regex@1.0.0:
-    resolution: {integrity: sha1-wc56MWjIxmFAM6S194d/OyJfnDg=}
+    resolution: {integrity: sha512-7Wn5GMLuHBjZCb2bTmnDOycho0p/7UVaAeqXZGbHrBCl6Yd/xDhQJAXe6Ga9AXJH2I5zY1dEdYw2u1UptnSBJA==}
 
   htmlparser2@10.1.0:
     resolution: {integrity: sha512-VTZkM9GWRAtEpveh7MSF6SjjrpNVNNVJfFup7xTY3UpFtm67foy9HDVXneLtFVt4pMz5kZtgNcvCniNFb1hlEQ==}
@@ -1716,20 +1690,13 @@ packages:
     resolution: {integrity: sha512-BMpfD7PpiETpBl/A6S498BaIJ6Y/ABT93ETbby2fP00v4EbvPBXWEoaR1UBPKs3iR53pJY7EtZk5KACI57i1Uw==}
     engines: {node: '>= 4'}
 
-  import-cwd@3.0.0:
-    resolution: {integrity: sha512-4pnzH16plW+hgvRECbDWpQl3cqtvSofHWh44met7ESfZ8UZOWWddm8hEyDTqREJ9RbYHY8gi8DqmaelApoOGMg==}
-    engines: {node: '>=8'}
-
   import-fresh@3.3.0:
     resolution: {integrity: sha512-veYYhQa+D1QBKznvhUHxb8faxlrwUnxseDAbAp457E0wLNio2bOSKnjYDhMj+YiAq61xrMGhQk9iXVk5FzgQMw==}
     engines: {node: '>=6'}
 
-  import-from@3.0.0:
-    resolution: {integrity: sha512-CiuXOFFSzkU5x/CR0+z7T91Iht4CXgfCxVOFRhh2Zyhg5wOpWvvDLQUsWl+gcN+QscYBjez8hDCt85O7RLDttQ==}
-    engines: {node: '>=8'}
-
   inflight@1.0.6:
-    resolution: {integrity: sha1-Sb1jMdfQLQwJvJEKEHW6gWW1bfk=}
+    resolution: {integrity: sha512-k92I/b08q4wvFscXCLvqfsHCrjrF7yiXsQuIVvVE7N82W3+aqpzuUdBbfhWcy/FZR3/4IgflMgKLOsvPDrGCJA==}
+    deprecated: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
 
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
@@ -1739,7 +1706,7 @@ packages:
     engines: {node: '>=8'}
 
   is-arrayish@0.2.1:
-    resolution: {integrity: sha1-d8mYQFJ6qOyxqLppe4BkWnqSap0=}
+    resolution: {integrity: sha512-zz06S8t0ozoDXMG+ube26zeCTNXcKIPJZJi8hBrF4idCLms4CG9QtK7qBl1boi5ODzFpjswb5JPmHCbMpjaYzg==}
 
   is-binary-path@2.1.0:
     resolution: {integrity: sha512-ZMERYes6pDydyuGidse7OsHxtbI7WVeUEozgR/g7rd0xUimYNlvZRE/K2MgZTjWy725IfelLeVcEM97mmtRGXw==}
@@ -1750,7 +1717,7 @@ packages:
     engines: {node: '>= 0.4'}
 
   is-color-stop@1.1.0:
-    resolution: {integrity: sha1-z/9HGu5N1cnhWFmPvhKWe1za00U=}
+    resolution: {integrity: sha512-H1U8Vz0cfXNujrJzEcvvwMDW9Ra+biSYA3ThdQvAnMLJkEHQXn6bWzLkxHtVYJ+Sdbx0b6finn3jZiaVe7MAHA==}
 
   is-core-module@2.9.0:
     resolution: {integrity: sha512-+5FPy5PnwmO3lvfMb0AsoPaBG+5KHUI0wYFXOtYPnVVVspTFUuMZNfNaNVRt3FZadstu2c8x23vykRW/NBoU6A==}
@@ -1790,7 +1757,7 @@ packages:
     engines: {node: '>= 0.4'}
 
   isexe@2.0.0:
-    resolution: {integrity: sha1-6PvzdNxVb/iUehDcsFctYz8s+hA=}
+    resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -1900,13 +1867,13 @@ packages:
     engines: {node: '>=10'}
 
   lines-and-columns@1.1.6:
-    resolution: {integrity: sha1-HADHQ7QzzQpOgHWPe2SldEDZ/wA=}
+    resolution: {integrity: sha512-8ZmlJFVK9iCmtLz19HpSsR8HaAMWBT284VMNednLwlIMDP2hJDCIhUp0IZ2xUcZ+Ob6BM0VvCSJwzASDM45NLQ==}
 
   linkify-it@3.0.2:
     resolution: {integrity: sha512-gDBO4aHNZS6coiZCKVhSNh43F9ioIL4JwRjLZPkoLIY4yZFwg264Y5lu2x6rb1Js42Gh6Yqm2f6L2AJcnkzinQ==}
 
   load-json-file@4.0.0:
-    resolution: {integrity: sha1-L19Fq5HjMhYjT9U62rZo607AmTs=}
+    resolution: {integrity: sha512-Kx8hMakjX03tiGTLAIdJ+lL0htKnXjEZN6hk/tozf/WOuYGdZBJrZ+rCJRbVCugsjB3jMLn9746NsQIf5VjBMw==}
     engines: {node: '>=4'}
 
   locate-character@3.0.0:
@@ -1919,31 +1886,32 @@ packages:
     resolution: {integrity: sha512-aVx8ztPv7/2ULbArGJ2Y42bG1mEQ5mGjpdvrbJcJFU3TbYybe+QlLS4pst9zV52ymy2in1KpFPiZnAOATxD4+Q==}
 
   lodash.difference@4.5.0:
-    resolution: {integrity: sha1-nMtOUF1Ia5FlE0V3KIWi3yf9AXw=}
+    resolution: {integrity: sha512-dS2j+W26TQ7taQBGN8Lbbq04ssV3emRw4NY58WErlTO29pIqS0HmoT5aJ9+TUQ1N3G+JOZSji4eugsWwGp9yPA==}
 
   lodash.forown@4.4.0:
-    resolution: {integrity: sha1-hRFc8E9z75ZuztUlEdOJPMRmg68=}
+    resolution: {integrity: sha512-xcpca6BCshoe5SFSrQOoV8FBEbNzcBa6QQYmtv48eEFNzdwQLkHkcWSaBlecHhyHb1BUk1xqFdXoiSLJkt/w5w==}
 
   lodash.get@4.4.2:
-    resolution: {integrity: sha1-LRd/ZS+jHpObRDjVNBSZ36OCXpk=}
+    resolution: {integrity: sha512-z+Uw/vLuy6gQe8cfaFWD7p0wVv8fJl3mbzXh33RS+0oW2wvUqiRXiQ69gLWSLpgB5/6sU+r6BlQR0MBILadqTQ==}
+    deprecated: This package is deprecated. Use the optional chaining (?.) operator instead.
 
   lodash.groupby@4.6.0:
-    resolution: {integrity: sha1-Cwih3PaDl8OXhVwyOXg4Mt90A9E=}
+    resolution: {integrity: sha512-5dcWxm23+VAoz+awKmBaiBvzox8+RqMgFhi7UvX9DHZr2HdxHXM/Wrf8cfKpsW37RNrvtPn6hSwNqurSILbmJw==}
 
   lodash.isplainobject@4.0.6:
     resolution: {integrity: sha512-oSXzaWypCMHkPC3NvBEaPHf0KsA5mvPrOPgQWDsbg8n7orZ290M0BmC/jgRZ4vcJ6DTAhjrsSYgdsW/F+MFOBA==}
 
   lodash.memoize@4.1.2:
-    resolution: {integrity: sha1-vMbEmkKihA7Zl/Mj6tpezRguC/4=}
+    resolution: {integrity: sha512-t7j+NzmgnQzTAYXcsHYLgimltOV1MXHtlOWf6GjL9Kj8GK5FInw5JotxvbOs+IvV1/Dzo04/fCGfLVs7aXb4Ag==}
 
   lodash.merge@4.6.2:
     resolution: {integrity: sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==}
 
   lodash.sortby@4.7.0:
-    resolution: {integrity: sha1-7dFMgk4sycHgsKG0K7UhBRakJDg=}
+    resolution: {integrity: sha512-HDWXG8isMntAyRF5vZ7xKuEvOhT4AhlRt/3czTSjvGUxjYCBVRQY48ViDHyfYz9VIoBkW4TMGQNapx+l3RUwdA==}
 
   lodash.uniq@4.5.0:
-    resolution: {integrity: sha1-0CJTc662Uq3BvILklFM5qEJ1R3M=}
+    resolution: {integrity: sha512-xfBaXQd9ryd9dlSDvnvI0lvxfLJlYAZzXomUYzLKtUeOQvOP5piqAWuGtrhWeqaXK9hhoM/iyJc5AV+XfsX3HQ==}
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
@@ -1959,7 +1927,7 @@ packages:
     resolution: {integrity: sha512-s8UhlNe7vPKomQhC1qFelMokr/Sc3AgNbso3n74mVPA5LTZwkB9NlXf4XPamLxJE8h0gh73rM94xvwRT2CVInw==}
 
   markdown-it-abbr@1.0.4:
-    resolution: {integrity: sha1-1mtTZFIcuz3Yqlna37ovtoZcj9g=}
+    resolution: {integrity: sha512-ZeA4Z4SaBbYysZap5iZcxKmlPL6bYA8grqhzJIHB1ikn7njnzaP8uwbtuXc4YXD5LicI4/2Xmc0VwmSiFV04gg==}
 
   markdown-it-anchor@5.3.0:
     resolution: {integrity: sha512-/V1MnLL/rgJ3jkMWo84UR+K+jF1cxNG1a+KwqeXqTIJ+jtA8aWSHuigx8lTzauiIjBDbwF3NcWQMotd0Dm39jA==}
@@ -1987,10 +1955,10 @@ packages:
     resolution: {integrity: sha512-dn6wd0uw5GsdswPFfsgMp5NSB0/aDe6fK94YJV/AJDYXL6HVLWBsxeq7js7Ad+mU2K9LAlwpk6kN2D5mwCPVow==}
 
   mdurl@1.0.1:
-    resolution: {integrity: sha1-/oWy7HWlkDfyrf7BAP1sYBdhFS4=}
+    resolution: {integrity: sha512-/sKlQJCBYVY9Ers9hqzKou4H6V5UWc/M59TH2dvkt+84itfnq7uFOMLpOiOS4ujvHP4etln18fmIxA5R5fll0g==}
 
   memorystream@0.3.1:
-    resolution: {integrity: sha1-htcJCzDORV1j+64S3aUaR93K+bI=}
+    resolution: {integrity: sha512-S3UwM3yj5mtUSEfP41UZmt/0SCoVYUcU1rkXv+BQ5Ig8ndL4sPoJNBUJERafdPb5jjHJGuMgytgKvKIf58XNBw==}
     engines: {node: '>= 0.10.0'}
 
   merge2@1.4.1:
@@ -2002,7 +1970,7 @@ packages:
     engines: {node: '>=8.6'}
 
   mime-db@1.25.0:
-    resolution: {integrity: sha1-wY29fHOl2/b0SgJNwNFloeexw5I=}
+    resolution: {integrity: sha512-5k547tI4Cy+Lddr/hdjNbBEWBwSl8EBc5aSdKvedav8DReADgWJzcYiktaRIw3GtGC1jjwldXtTzvqJZmtvC7w==}
     engines: {node: '>= 0.6'}
 
   mime-db@1.52.0:
@@ -2010,7 +1978,7 @@ packages:
     engines: {node: '>= 0.6'}
 
   mime-types@2.1.13:
-    resolution: {integrity: sha1-4HqqnGxrmnyjASxpADrSWjnpKog=}
+    resolution: {integrity: sha512-ryBDp1Z/6X90UvjUK3RksH0IBPM137T7cmg4OgD5wQBojlAiUwuok0QeELkim/72EtcYuNlmbkrcGuxj3Kl0YQ==}
     engines: {node: '>= 0.6'}
 
   mime-types@2.1.35:
@@ -2066,11 +2034,6 @@ packages:
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
 
-  nanoid@3.3.4:
-    resolution: {integrity: sha512-MqBkQh/OHTS2egovRtLk45wEyNXwF+cokD+1YPf9u5VfJiRdAiRwB2froX5Co9Rh20xs4siNPm8naNotSD6RBw==}
-    engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
-    hasBin: true
-
   napi-windows-process-start-time@0.1.0:
     resolution: {integrity: sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw==}
     engines: {node: '>=20'}
@@ -2105,7 +2068,7 @@ packages:
     engines: {node: '>=0.10.0'}
 
   normalize-range@0.1.2:
-    resolution: {integrity: sha1-LRDAa9/TEuqXd2laTShDlFa3WUI=}
+    resolution: {integrity: sha512-bdok/XvKII3nUpklnV6P2hxtMNrCboOjAcyBuQnWEhO665FwrSNRxU+AqpsyvO6LgGYPspN+lu5CLtw4jPRKNA==}
     engines: {node: '>=0.10.0'}
 
   normalize-url@6.0.1:
@@ -2116,9 +2079,6 @@ packages:
     resolution: {integrity: sha512-Oo82gJDAVcaMdi3nuoKFavkIHBRVqQ1qvMb+9LHk/cF4P6B2m8aP04hGf7oL6wZ9BuGwX1onlLhpuoofSyoQDQ==}
     engines: {node: '>= 4'}
     hasBin: true
-
-  nth-check@2.0.0:
-    resolution: {integrity: sha512-i4sc/Kj8htBrAiH1viZ0TgU8Y5XqCaV/FziYK6TBczxmeKm3AEFWqqF3195yKudrarqy7Zu80Ra5dobFjn9X/Q==}
 
   nth-check@2.1.1:
     resolution: {integrity: sha512-lqjrjmaOoAnWfMmBPL+XNnynZh2+swxiX3WUE0s4yEHI6m+AwrK2UZOimIRl3X/4QctVqS8AiZjFqyOGrMXb/w==}
@@ -2143,7 +2103,7 @@ packages:
     engines: {node: '>=12.20.0'}
 
   once@1.4.0:
-    resolution: {integrity: sha1-WDsap3WWHUsROsF9nFC6753Xa9E=}
+    resolution: {integrity: sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==}
 
   oxfmt@0.80.0:
     resolution: {integrity: sha512-jy8/kYEomtC6g1LqXDl1LEXk5Ih+c7a1jB5wxqEp8qBmDoOD7Ei+XCxU2jGEjGUdBfoPef6rDiSENVLJ5gWq+Q==}
@@ -2179,7 +2139,7 @@ packages:
     engines: {node: '>=6'}
 
   parse-json@4.0.0:
-    resolution: {integrity: sha1-vjX1Qlvh9/bHRxhPmKeIy5lHfuA=}
+    resolution: {integrity: sha512-aOIos8bujGN93/8Ox/jPLh7RwVnPEysynVFE+fQZyg6jKELEHwzgKdLRFHUgXJL6kylijVSBC4BvN9OmsB48Rw==}
     engines: {node: '>=4'}
 
   parse-json@5.2.0:
@@ -2196,11 +2156,11 @@ packages:
     resolution: {integrity: sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==}
 
   path-is-absolute@1.0.1:
-    resolution: {integrity: sha1-F0uSaHNVNP+8es5r9TpanhtcX18=}
+    resolution: {integrity: sha512-AVbw3UJ2e9bq64vSaS9Am0fje1Pa8pbGqTTsmXfaIiMpnr5DlDhfJOuLj9Sf95ZPVDAUerDfEk88MPmPe7UCQg==}
     engines: {node: '>=0.10.0'}
 
   path-key@2.0.1:
-    resolution: {integrity: sha1-QRyttXTFoUDTpLGRDUDYDMn0C0A=}
+    resolution: {integrity: sha512-fEHGKCSmUSDPv4uoj8AlD+joPlq3peND+HRYyxFz4KPw4z926S/b8rIuFs2FYJg3BwsxJf6A9/3eIdLaYC+9Dw==}
     engines: {node: '>=4'}
 
   path-parse@1.0.7:
@@ -2220,9 +2180,6 @@ packages:
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
 
-  picocolors@1.0.0:
-    resolution: {integrity: sha512-1fygroTLlHu66zi26VoTDv8yRgm0Fccecssto+MhsZ0D/DGW2sm8E8AjW7NU5VVTRt5GxbeZ5qBuJr+HyLYkjQ==}
-
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
@@ -2240,11 +2197,11 @@ packages:
     hasBin: true
 
   pify@2.3.0:
-    resolution: {integrity: sha1-7RQaasBDqEnqWISY59yosVMw6Qw=}
+    resolution: {integrity: sha512-udgsAY+fTnvv7kI7aaxbqwWNb0AHiB0qBO89PZKPkoTmGOgdbrHDKD+0B2X4uTfJ/FT1R09r9gTsjUjNJotuog==}
     engines: {node: '>=0.10.0'}
 
   pify@3.0.0:
-    resolution: {integrity: sha1-5aSs0sEB/fPZpNB/DbxNtJ3SgXY=}
+    resolution: {integrity: sha512-C3FsVNH1udSEX48gGX1xfvwTWfsYWj5U+8/uK15BGzIGrKoUpghX8hWZwa/OFnakBiiVNmBvemTJR5mcy7iPcg==}
     engines: {node: '>=4'}
 
   postcss-calc@8.0.0:
@@ -2307,10 +2264,6 @@ packages:
     peerDependencies:
       postcss: ^8.3.3
 
-  postcss-load-config@3.0.1:
-    resolution: {integrity: sha512-/pDHe30UYZUD11IeG8GWx9lNtu1ToyTsZHnyy45B4Mrwr/Kb6NgYl7k753+05CJNKnjbwh4975amoPJ+TEjHNQ==}
-    engines: {node: '>= 10'}
-
   postcss-load-config@3.1.4:
     resolution: {integrity: sha512-6DiM4E7v4coTE4uzA8U//WhtPwyhiim3eyjEMFCnUpzbrkK9wJHgKDT2mR+HbtSrd/NubVaYTOpSpjUl8NQeRg==}
     engines: {node: '>= 10'}
@@ -2358,12 +2311,6 @@ packages:
     engines: {node: ^10 || ^12 || >=14.0}
     peerDependencies:
       postcss: ^8.2.15
-
-  postcss-nested@5.0.5:
-    resolution: {integrity: sha512-GSRXYz5bccobpTzLQZXOnSOfKl6TwVr5CyAQJUPub4nuRJSOECK5AqurxVgmtxP48p0Kc/ndY/YyS1yqldX0Ew==}
-    engines: {node: '>=10.0'}
-    peerDependencies:
-      postcss: ^8.1.13
 
   postcss-nested@5.0.6:
     resolution: {integrity: sha512-rKqm2Fk0KbA8Vt3AdGN0FB9OBOMDVajMG6ZCf/GoHgdxUJ4sBFp0A/uMIRm+MJUdo33YXEtjqIz8u7DAp8B7DA==}
@@ -2453,10 +2400,6 @@ packages:
     resolution: {integrity: sha512-IQ7TZdoaqbT+LCpShg46jnZVlhWD2w6iQYAcYXfHARZ7X1t/UGhhceQDs5X0cGqKvYlHNOuv7Oa1xmb0oQuA3w==}
     engines: {node: '>=4'}
 
-  postcss-selector-parser@6.0.6:
-    resolution: {integrity: sha512-9LXrvaaX3+mcv5xkg5kFwqSzSH1JIObIx51PrndZwlmznwXRfxMddDvo9gve3gVR8ZTKgoFDdWkbRFmEhT4PMg==}
-    engines: {node: '>=4'}
-
   postcss-svgo@5.0.2:
     resolution: {integrity: sha512-YzQuFLZu3U3aheizD+B1joQ94vzPfE6BNUcSYuceNxlVnKKsOtdo6hL9/zyC168Q8EwfLSgaDSalsUGa9f2C0A==}
     engines: {node: ^10 || ^12 || >=14.0}
@@ -2475,22 +2418,15 @@ packages:
     peerDependencies:
       postcss: ^8.0.0
 
-  postcss-value-parser@4.1.0:
-    resolution: {integrity: sha512-97DXOFbQJhk71ne5/Mt6cOu6yxsSfM0QGQyl0L25Gca4yGWEGJaig7l7gbCX623VqTBNGLRLaVUCnNkcedlRSQ==}
-
   postcss-value-parser@4.2.0:
     resolution: {integrity: sha512-1NNCs6uurfkVbeXG4S8JFT9t19m45ICnif8zWLd5oPSZ50QnwMfK+H3jv408d4jw/7Bttv5axS5IiHoLaVNHeQ==}
-
-  postcss@8.4.14:
-    resolution: {integrity: sha512-E398TUmfAYFPBSdzgeieK2Y1+1cpdxJx8yXbK/m57nRhKSmk1GB2tO4lbLBtlkfPQTDKfe4Xqv1ASWPpayPEig==}
-    engines: {node: ^10 || ^12 || >=14}
 
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
 
   pretty-hrtime@1.0.3:
-    resolution: {integrity: sha1-t+PqQkNaTJsnWdmeDyAesZWALuE=}
+    resolution: {integrity: sha512-66hKPCr+72mlfiSjlEB1+45IjXSqvVAIy6mocupoww4tBFE9R9IhwwUGoI4G++Tc9Aq+2rxOt0RFU6gPcrte0A==}
     engines: {node: '>= 0.8'}
 
   queue-microtask@1.2.3:
@@ -2501,15 +2437,11 @@ packages:
     engines: {node: '>=10'}
 
   read-cache@1.0.0:
-    resolution: {integrity: sha1-5mTvMRYRZsl1HNvo28+GtftY93Q=}
+    resolution: {integrity: sha512-Owdv/Ft7IjOgm/i0xvNDZ1LrRANRfew4b2prF3OWMQLxLfu3bS8FVhCsrSCMK4lR56Y9ya+AThoTpDCTxCmpRA==}
 
   read-pkg@3.0.0:
-    resolution: {integrity: sha1-nLxoaXj+5l0WwA4rGcI3/Pbjg4k=}
+    resolution: {integrity: sha512-BLq/cCO9two+lBgiTYNqD6GdtK8s4NpaWrl6/rCO9w0TUS8oJl7cmToOZfRYllKTISY6nt1U7jQ53brmKqY6BA==}
     engines: {node: '>=4'}
-
-  readdirp@3.5.0:
-    resolution: {integrity: sha512-cMhu7c/8rdhkHXWsY+osBhfSy0JikwpHK/5+imo+LpeasTF8ouErHrlYkwT0++njiyuDvc7OFY5T3ukvZ8qmFQ==}
-    engines: {node: '>=8.10.0'}
 
   readdirp@3.6.0:
     resolution: {integrity: sha512-hOS089on8RduqdbhvQ5Z37A0ESjsqz6qnRcffsMU3495FuTdqSm+7bhJ29JvIOsBDEEnan5DPu9t3To9VRlMzA==}
@@ -2520,16 +2452,12 @@ packages:
     engines: {node: '>= 14.18.0'}
 
   require-directory@2.1.1:
-    resolution: {integrity: sha1-jGStX9MNqxyXbiNE/+f3kqam30I=}
+    resolution: {integrity: sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==}
     engines: {node: '>=0.10.0'}
 
   resolve-from@4.0.0:
     resolution: {integrity: sha512-pb/MYmXstAkysRFx8piNI1tGFNQIFA3vkE3Gq4EuA1dF6gHp/+vgZqsCGJapvy8N3Q+4o7FwvquPJcnZ7RYy4g==}
     engines: {node: '>=4'}
-
-  resolve-from@5.0.0:
-    resolution: {integrity: sha512-qYg9KP24dD5qka9J47d0aVky0N+b4fTU89LN9iDnjB5waksiC49rvMB0PrUJQGoTmH50XPiqOvAjDfaijGxYZw==}
-    engines: {node: '>=8'}
 
   resolve@1.22.0:
     resolution: {integrity: sha512-Hhtrw0nLeSrFQ7phPp4OOcVjLPIeMnRlr5mcnVuMe7M/7eBn98A3hmFRLoFo3DLZkivSYwhRUJTyPyWAk56WLw==}
@@ -2540,13 +2468,14 @@ packages:
     engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
 
   rgb-regex@1.0.1:
-    resolution: {integrity: sha1-wODWiC3w4jviVKR16O3UGRX+rrE=}
+    resolution: {integrity: sha512-gDK5mkALDFER2YLqH6imYvK6g02gpNGM4ILDZ472EwWfXZnC2ZEpoB2ECXTyOVUKuk/bPJZMzwQPBYICzP+D3w==}
 
   rgba-regex@1.0.0:
-    resolution: {integrity: sha1-QzdOLiyglosO8VI0YLfXMP8i7rM=}
+    resolution: {integrity: sha512-zgn5OjNQXLUTdq8m17KdaicF6w89TZs8ZU8y0AYENIU6wG8GG6LLm0yLSiPY8DmaYmHdgRW8rnApjoT0fQRfMg==}
 
   rimraf@3.0.2:
     resolution: {integrity: sha512-JZkJMZkAGFFPP2YqXZXPbMlMBgsxzE8ILs4lMIX/2o0L9UBw9O/Y3o6wFw/i9YLapcUJWwqbi3kdxIPdC62TIA==}
+    deprecated: Rimraf versions prior to v4 are no longer supported
     hasBin: true
 
   rolldown@1.3.4:
@@ -2558,7 +2487,7 @@ packages:
     resolution: {integrity: sha512-hDgn9qMIxWnfY+WWjt30aLMtDHR13H8r/NI3EQNdJiEFAzpklH5nKg4eH/thpxCWTYzyg8ueMsKIfz9MzOBQ4Q==}
 
   rss@1.2.2:
-    resolution: {integrity: sha1-UKFpiHYTgTOnT5oF0r3I240nqSE=}
+    resolution: {integrity: sha512-xUhRTgslHeCBeHAqaWSbOYTydN2f0tAzNXvzh3stjz7QDhQMzdgHf3pfgNIngeytQflrFPfy6axHilTETr6gDg==}
 
   run-parallel@1.2.0:
     resolution: {integrity: sha512-5l4VyZR86LZ/lDxZTR6jqL8AFE2S0IFLMP26AbjsLVADxHdhB/c0GUsH+y39UfCi3dzz8OlQuPmnaJOMoDHQBA==}
@@ -2593,11 +2522,11 @@ packages:
         optional: true
 
   shebang-command@1.2.0:
-    resolution: {integrity: sha1-RKrGW2lbAzmJaMOfNj/uXer98eo=}
+    resolution: {integrity: sha512-EV3L1+UQWGor21OmnvojK36mhg+TyIKDh3iFBKBohr5xeXIhNBcx8oWdgkTEEQ+BEFFYdLRuqMfd5L84N1V5Vg==}
     engines: {node: '>=0.10.0'}
 
   shebang-regex@1.0.0:
-    resolution: {integrity: sha1-2kL0l0DAtC2yypcoVxyxkMmO/qM=}
+    resolution: {integrity: sha512-wpoSFAxys6b2a2wHZ1XpDSgD7N9iVjg29Ph9uV/uaP9Ex/KXlkTZTeddxDPSYQpgvzKLGJke2UU0AzoGCjNIvQ==}
     engines: {node: '>=0.10.0'}
 
   shell-quote@1.7.2:
@@ -2613,10 +2542,6 @@ packages:
 
   sorters@1.0.0:
     resolution: {integrity: sha512-3Q9I4lGsmKz+urmVjRDLkGKJ9yRU4hpq+3aRMuahSP8tBw2o3LuePbxapoVNmsGTCFkwxiLmLU3Ct8nQx1Lodw==}
-
-  source-map-js@1.0.2:
-    resolution: {integrity: sha512-R0XvVJ9WusLiqTCEiGCmICCMplcCkIwwR11mOSD9CR5u+IXYdiseeEuXCVAjS54zqwkLcPNnmU4OeJ6tUrWhDw==}
-    engines: {node: '>=0.10.0'}
 
   source-map-js@1.2.4:
     resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
@@ -2639,10 +2564,11 @@ packages:
     resolution: {integrity: sha512-J+FWzZoynJEXGphVIS+XEh3kFSjZX/1i9gFBaWQcB+/tmpe2qUsSBABpcxqxnAxFdiUFEgAX1bjYGQvIZmoz9Q==}
 
   sprintf-js@1.0.3:
-    resolution: {integrity: sha1-BOaSb2YolTVPPdAVIDYzuFcpfiw=}
+    resolution: {integrity: sha512-D9cPgkvLlV3t3IzL0D0YLvGA9Ahk4PcvVwUbN0dSGr1aP0Nrt4AEnTUbuGvquEC0mA64Gqt1fzirlRs5ibXx8g==}
 
   stable@0.1.8:
     resolution: {integrity: sha512-ji9qxRnOVfcuLDySj9qzhGSEFVobyt1kIOSkj1qZzYLzq7Tos/oUUWvotUPQLlrsidqsK6tBH89Bc9kL5zHA6w==}
+    deprecated: 'Modern JS already guarantees Array#sort() is a stable sort, so this library is deprecated. See the compatibility table on MDN: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort#browser_compatibility'
 
   string-width@4.2.2:
     resolution: {integrity: sha512-XBJbT3N4JhVumXE0eoLU9DCjcaF92KLNqTmFCnG1pf8duUxFGwtP6AD6nkjw9a3IdiRtL3E2w3JDiE/xi3vOeA==}
@@ -2663,7 +2589,7 @@ packages:
     engines: {node: '>=8'}
 
   strip-bom@3.0.0:
-    resolution: {integrity: sha1-IzTBjpx1n3vdVv3vfprj1YjmjtM=}
+    resolution: {integrity: sha512-vavAMRXOgBVNF6nyEEmL3DBK19iRpDcoIwW+swQ+CbGiu7lju6t+JklA1MHweoWtadgt4ISVUsXLyDq34ddcwA==}
     engines: {node: '>=4'}
 
   stylehacks@5.0.1:
@@ -2719,7 +2645,7 @@ packages:
       postcss: ^8.0.9
 
   timsort@0.3.0:
-    resolution: {integrity: sha1-QFQRqOfmM5/mTbmiNN4R3DHgK9Q=}
+    resolution: {integrity: sha512-qsdtZH+vMoCARQtyod4imc2nIJwg9Cc7lPRrw9CzF8ZKR0khdr8+2nX80PBhET3tcyTtJDxAffGh2rXH4tyU8A==}
 
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
@@ -2779,14 +2705,14 @@ packages:
     resolution: {integrity: sha512-i7qRCmY42zmCwnYlh9H2SvLEypEFGye5iRmEMKjcGi7zk9UquigRjFtTLz0TYqr0ZGLZhaMHl/foy1bZR+Cwlw==}
 
   uniqs@2.0.0:
-    resolution: {integrity: sha1-/+3ks2slKQaW5uFl1KWe25mOawI=}
+    resolution: {integrity: sha512-mZdDpf3vBV5Efh29kMw5tXoup/buMgxLzOt/XKFKcVmi+15ManNQWr6HfZ2aiZTYlYixbdNJ0KFmIZIv52tHSQ==}
 
   universalify@2.0.0:
     resolution: {integrity: sha512-hAZsKq7Yy11Zu1DE0OzWjw7nnLZmJZYTDZZyEFHZdUhV8FkH5MCfoU1XMaxXovpyW5nq5scPqq0ZDP9Zyl04oQ==}
     engines: {node: '>= 10.0.0'}
 
   util-deprecate@1.0.2:
-    resolution: {integrity: sha1-RQ1Nyfpw3nMnYvvS1KKJgUGaDM8=}
+    resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
   validate-npm-package-license@3.0.4:
     resolution: {integrity: sha512-DpKm2Ui/xN7/HQKCtpZxoRWBhZ9Z0kqtygG8XCgNQ8ZlDnxuQmWhj566j8fN4Cu3/JmbhsDo7fcAJq4s9h27Ew==}
@@ -2893,7 +2819,7 @@ packages:
     engines: {node: '>=10'}
 
   wrappy@1.0.2:
-    resolution: {integrity: sha1-tSQ9jz7BqjXxNkYFvA0QNuMKtp8=}
+    resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
   ws@8.21.0:
     resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
@@ -2920,7 +2846,7 @@ packages:
         optional: true
 
   xml@1.0.1:
-    resolution: {integrity: sha1-eLpyAgApxbyHuKgaPPzXS0ovweU=}
+    resolution: {integrity: sha512-huCv9IH9Tcf95zuYCsQraZtWnJvBtLVE0QHMOs8bWyZAFZNDcYjsPq1nEx8jKA9y+Beo9v+7OBPRisQTjinQMw==}
 
   xstate@4.13.0:
     resolution: {integrity: sha512-UnUJJzP2KTPqnmxIoD/ymXtpy/hehZnUlO6EXqWC/72XkPb15p9Oz/X4WhS3QE+by7NP+6b5bCi/GTGFzm5D+A==}
@@ -3252,19 +3178,17 @@ snapshots:
 
   '@jridgewell/resolve-uri@3.1.3': {}
 
-  '@jridgewell/sourcemap-codec@1.4.14': {}
-
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
   '@jridgewell/trace-mapping@0.3.31':
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
-      '@jridgewell/sourcemap-codec': 1.4.14
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   '@jridgewell/trace-mapping@0.3.9':
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
-      '@jridgewell/sourcemap-codec': 1.4.14
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -3512,18 +3436,18 @@ snapshots:
       vite: 8.4.0(@types/node@24.19.4)(esbuild@0.28.2)
       vitefu: 1.1.4(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2))
 
-  '@tailwindcss/forms@0.5.2(tailwindcss@3.0.24(postcss@8.4.14)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)))':
+  '@tailwindcss/forms@0.5.2(tailwindcss@3.0.24(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)))':
     dependencies:
       mini-svg-data-uri: 1.3.3
-      tailwindcss: 3.0.24(postcss@8.4.14)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3))
+      tailwindcss: 3.0.24(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3))
 
-  '@tailwindcss/typography@0.5.9(tailwindcss@3.0.24(postcss@8.4.14)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)))':
+  '@tailwindcss/typography@0.5.9(tailwindcss@3.0.24(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)))':
     dependencies:
       lodash.castarray: 4.4.0
       lodash.isplainobject: 4.0.6
       lodash.merge: 4.6.2
       postcss-selector-parser: 6.0.10
-      tailwindcss: 3.0.24(postcss@8.4.14)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3))
+      tailwindcss: 3.0.24(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3))
 
   '@trysound/sax@0.1.1': {}
 
@@ -3633,15 +3557,15 @@ snapshots:
 
   at-least-node@1.0.0: {}
 
-  autoprefixer@10.2.6(postcss@8.4.14):
+  autoprefixer@10.2.6(postcss@8.5.34):
     dependencies:
       browserslist: 4.16.6
       caniuse-lite: 1.0.30001237
       colorette: 1.2.2
       fraction.js: 4.1.1
       normalize-range: 0.1.2
-      postcss: 8.4.14
-      postcss-value-parser: 4.1.0
+      postcss: 8.5.34
+      postcss-value-parser: 4.2.0
 
   axobject-query@4.1.0: {}
 
@@ -3662,7 +3586,7 @@ snapshots:
 
   browserslist@4.16.6:
     dependencies:
-      caniuse-lite: 1.0.30001235
+      caniuse-lite: 1.0.30001237
       colorette: 1.2.2
       electron-to-chromium: 1.3.749
       escalade: 3.1.1
@@ -3683,8 +3607,6 @@ snapshots:
       caniuse-lite: 1.0.30001237
       lodash.memoize: 4.1.2
       lodash.uniq: 4.5.0
-
-  caniuse-lite@1.0.30001235: {}
 
   caniuse-lite@1.0.30001237: {}
 
@@ -3724,18 +3646,6 @@ snapshots:
       undici: 7.30.2
       whatwg-mimetype: 4.0.0
 
-  chokidar@3.5.1:
-    dependencies:
-      anymatch: 3.1.2
-      braces: 3.0.2
-      glob-parent: 5.1.2
-      is-binary-path: 2.1.0
-      is-glob: 4.0.3
-      normalize-path: 3.0.0
-      readdirp: 3.5.0
-    optionalDependencies:
-      fsevents: 2.3.2
-
   chokidar@3.5.3:
     dependencies:
       anymatch: 3.1.2
@@ -3746,7 +3656,7 @@ snapshots:
       normalize-path: 3.0.0
       readdirp: 3.6.0
     optionalDependencies:
-      fsevents: 2.3.2
+      fsevents: 2.3.3
 
   chokidar@4.0.3:
     dependencies:
@@ -3823,9 +3733,9 @@ snapshots:
 
   css-color-names@1.0.1: {}
 
-  css-declaration-sorter@6.0.3(postcss@8.4.14):
+  css-declaration-sorter@6.0.3(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       timsort: 0.3.0
 
   css-select@3.1.2:
@@ -3834,7 +3744,7 @@ snapshots:
       css-what: 4.0.0
       domhandler: 4.2.0
       domutils: 2.7.0
-      nth-check: 2.0.0
+      nth-check: 2.1.1
 
   css-select@5.2.2:
     dependencies:
@@ -3855,49 +3765,49 @@ snapshots:
 
   cssesc@3.0.0: {}
 
-  cssnano-preset-default@5.1.3(postcss@8.4.14):
+  cssnano-preset-default@5.1.3(postcss@8.5.34):
     dependencies:
-      css-declaration-sorter: 6.0.3(postcss@8.4.14)
-      cssnano-utils: 2.0.1(postcss@8.4.14)
-      postcss: 8.4.14
-      postcss-calc: 8.0.0(postcss@8.4.14)
-      postcss-colormin: 5.2.0(postcss@8.4.14)
-      postcss-convert-values: 5.0.1(postcss@8.4.14)
-      postcss-discard-comments: 5.0.1(postcss@8.4.14)
-      postcss-discard-duplicates: 5.0.1(postcss@8.4.14)
-      postcss-discard-empty: 5.0.1(postcss@8.4.14)
-      postcss-discard-overridden: 5.0.1(postcss@8.4.14)
-      postcss-merge-longhand: 5.0.2(postcss@8.4.14)
-      postcss-merge-rules: 5.0.2(postcss@8.4.14)
-      postcss-minify-font-values: 5.0.1(postcss@8.4.14)
-      postcss-minify-gradients: 5.0.1(postcss@8.4.14)
-      postcss-minify-params: 5.0.1(postcss@8.4.14)
-      postcss-minify-selectors: 5.1.0(postcss@8.4.14)
-      postcss-normalize-charset: 5.0.1(postcss@8.4.14)
-      postcss-normalize-display-values: 5.0.1(postcss@8.4.14)
-      postcss-normalize-positions: 5.0.1(postcss@8.4.14)
-      postcss-normalize-repeat-style: 5.0.1(postcss@8.4.14)
-      postcss-normalize-string: 5.0.1(postcss@8.4.14)
-      postcss-normalize-timing-functions: 5.0.1(postcss@8.4.14)
-      postcss-normalize-unicode: 5.0.1(postcss@8.4.14)
-      postcss-normalize-url: 5.0.2(postcss@8.4.14)
-      postcss-normalize-whitespace: 5.0.1(postcss@8.4.14)
-      postcss-ordered-values: 5.0.2(postcss@8.4.14)
-      postcss-reduce-initial: 5.0.1(postcss@8.4.14)
-      postcss-reduce-transforms: 5.0.1(postcss@8.4.14)
-      postcss-svgo: 5.0.2(postcss@8.4.14)
-      postcss-unique-selectors: 5.0.1(postcss@8.4.14)
+      css-declaration-sorter: 6.0.3(postcss@8.5.34)
+      cssnano-utils: 2.0.1(postcss@8.5.34)
+      postcss: 8.5.34
+      postcss-calc: 8.0.0(postcss@8.5.34)
+      postcss-colormin: 5.2.0(postcss@8.5.34)
+      postcss-convert-values: 5.0.1(postcss@8.5.34)
+      postcss-discard-comments: 5.0.1(postcss@8.5.34)
+      postcss-discard-duplicates: 5.0.1(postcss@8.5.34)
+      postcss-discard-empty: 5.0.1(postcss@8.5.34)
+      postcss-discard-overridden: 5.0.1(postcss@8.5.34)
+      postcss-merge-longhand: 5.0.2(postcss@8.5.34)
+      postcss-merge-rules: 5.0.2(postcss@8.5.34)
+      postcss-minify-font-values: 5.0.1(postcss@8.5.34)
+      postcss-minify-gradients: 5.0.1(postcss@8.5.34)
+      postcss-minify-params: 5.0.1(postcss@8.5.34)
+      postcss-minify-selectors: 5.1.0(postcss@8.5.34)
+      postcss-normalize-charset: 5.0.1(postcss@8.5.34)
+      postcss-normalize-display-values: 5.0.1(postcss@8.5.34)
+      postcss-normalize-positions: 5.0.1(postcss@8.5.34)
+      postcss-normalize-repeat-style: 5.0.1(postcss@8.5.34)
+      postcss-normalize-string: 5.0.1(postcss@8.5.34)
+      postcss-normalize-timing-functions: 5.0.1(postcss@8.5.34)
+      postcss-normalize-unicode: 5.0.1(postcss@8.5.34)
+      postcss-normalize-url: 5.0.2(postcss@8.5.34)
+      postcss-normalize-whitespace: 5.0.1(postcss@8.5.34)
+      postcss-ordered-values: 5.0.2(postcss@8.5.34)
+      postcss-reduce-initial: 5.0.1(postcss@8.5.34)
+      postcss-reduce-transforms: 5.0.1(postcss@8.5.34)
+      postcss-svgo: 5.0.2(postcss@8.5.34)
+      postcss-unique-selectors: 5.0.1(postcss@8.5.34)
 
-  cssnano-utils@2.0.1(postcss@8.4.14):
+  cssnano-utils@2.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
 
-  cssnano@5.0.6(postcss@8.4.14):
+  cssnano@5.0.6(postcss@8.5.34):
     dependencies:
       cosmiconfig: 7.0.0
-      cssnano-preset-default: 5.1.3(postcss@8.4.14)
+      cssnano-preset-default: 5.1.3(postcss@8.5.34)
       is-resolvable: 1.1.0
-      postcss: 8.4.14
+      postcss: 8.5.34
 
   csso@4.2.0:
     dependencies:
@@ -3946,7 +3856,7 @@ snapshots:
 
   dom-serializer@1.3.2:
     dependencies:
-      domelementtype: 2.2.0
+      domelementtype: 2.3.0
       domhandler: 4.2.0
       entities: 2.2.0
 
@@ -3956,13 +3866,11 @@ snapshots:
       domhandler: 5.0.3
       entities: 4.5.0
 
-  domelementtype@2.2.0: {}
-
   domelementtype@2.3.0: {}
 
   domhandler@4.2.0:
     dependencies:
-      domelementtype: 2.2.0
+      domelementtype: 2.3.0
 
   domhandler@5.0.3:
     dependencies:
@@ -3971,7 +3879,7 @@ snapshots:
   domutils@2.7.0:
     dependencies:
       dom-serializer: 1.3.2
-      domelementtype: 2.2.0
+      domelementtype: 2.3.0
       domhandler: 4.2.0
 
   domutils@3.2.2:
@@ -4016,9 +3924,9 @@ snapshots:
   es-abstract@1.17.6:
     dependencies:
       es-to-primitive: 1.2.1
-      function-bind: 1.1.1
+      function-bind: 1.1.2
       has: 1.0.3
-      has-symbols: 1.0.1
+      has-symbols: 1.1.0
       is-callable: 1.2.0
       is-regex: 1.1.1
       object-inspect: 1.8.0
@@ -4135,19 +4043,14 @@ snapshots:
   fs-extra@9.1.0:
     dependencies:
       at-least-node: 1.0.0
-      graceful-fs: 4.2.6
+      graceful-fs: 4.2.11
       jsonfile: 6.1.0
       universalify: 2.0.0
 
   fs.realpath@1.0.0: {}
 
-  fsevents@2.3.2:
-    optional: true
-
   fsevents@2.3.3:
     optional: true
-
-  function-bind@1.1.1: {}
 
   function-bind@1.1.2: {}
 
@@ -4201,18 +4104,11 @@ snapshots:
 
   gopd@1.2.0: {}
 
-  graceful-fs@4.2.11:
-    optional: true
-
-  graceful-fs@4.2.4: {}
-
-  graceful-fs@4.2.6: {}
+  graceful-fs@4.2.11: {}
 
   has-flag@3.0.0: {}
 
   has-flag@4.0.0: {}
-
-  has-symbols@1.0.1: {}
 
   has-symbols@1.1.0: {}
 
@@ -4222,7 +4118,7 @@ snapshots:
 
   has@1.0.3:
     dependencies:
-      function-bind: 1.1.1
+      function-bind: 1.1.2
 
   hasown@2.0.4:
     dependencies:
@@ -4257,18 +4153,10 @@ snapshots:
 
   ignore@5.1.8: {}
 
-  import-cwd@3.0.0:
-    dependencies:
-      import-from: 3.0.0
-
   import-fresh@3.3.0:
     dependencies:
       parent-module: 1.0.1
       resolve-from: 4.0.0
-
-  import-from@3.0.0:
-    dependencies:
-      resolve-from: 5.0.0
 
   inflight@1.0.6:
     dependencies:
@@ -4318,13 +4206,13 @@ snapshots:
 
   is-regex@1.1.1:
     dependencies:
-      has-symbols: 1.0.1
+      has-symbols: 1.1.0
 
   is-resolvable@1.1.0: {}
 
   is-symbol@1.0.3:
     dependencies:
-      has-symbols: 1.0.1
+      has-symbols: 1.1.0
 
   isexe@2.0.0: {}
 
@@ -4412,7 +4300,7 @@ snapshots:
 
   load-json-file@4.0.0:
     dependencies:
-      graceful-fs: 4.2.4
+      graceful-fs: 4.2.11
       parse-json: 4.0.0
       pify: 3.0.0
       strip-bom: 3.0.0
@@ -4548,8 +4436,6 @@ snapshots:
 
   nanoid@3.3.20: {}
 
-  nanoid@3.3.4: {}
-
   napi-windows-process-start-time@0.1.0:
     optional: true
 
@@ -4588,10 +4474,6 @@ snapshots:
       shell-quote: 1.7.2
       string.prototype.padend: 3.1.0
 
-  nth-check@2.0.0:
-    dependencies:
-      boolbase: 1.0.0
-
   nth-check@2.1.1:
     dependencies:
       boolbase: 1.0.0
@@ -4605,8 +4487,8 @@ snapshots:
   object.assign@4.1.0:
     dependencies:
       define-properties: 1.1.3
-      function-bind: 1.1.1
-      has-symbols: 1.0.1
+      function-bind: 1.1.2
+      has-symbols: 1.1.0
       object-keys: 1.1.1
 
   obug@3.0.0: {}
@@ -4707,8 +4589,6 @@ snapshots:
 
   pathe@2.0.3: {}
 
-  picocolors@1.0.0: {}
-
   picocolors@1.1.1: {}
 
   picomatch@2.3.0: {}
@@ -4721,204 +4601,196 @@ snapshots:
 
   pify@3.0.0: {}
 
-  postcss-calc@8.0.0(postcss@8.4.14):
+  postcss-calc@8.0.0(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-selector-parser: 6.0.10
       postcss-value-parser: 4.2.0
 
-  postcss-cli@8.3.1(postcss@8.4.14):
+  postcss-cli@8.3.1(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)):
     dependencies:
       chalk: 4.1.1
-      chokidar: 3.5.1
+      chokidar: 3.5.3
       dependency-graph: 0.9.0
       fs-extra: 9.1.0
       get-stdin: 8.0.0
       globby: 11.0.3
-      postcss: 8.4.14
-      postcss-load-config: 3.0.1
-      postcss-reporter: 7.0.2(postcss@8.4.14)
+      postcss: 8.5.34
+      postcss-load-config: 3.1.4(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3))
+      postcss-reporter: 7.0.2(postcss@8.5.34)
       pretty-hrtime: 1.0.3
       read-cache: 1.0.0
       slash: 3.0.0
       yargs: 16.2.0
+    transitivePeerDependencies:
+      - ts-node
 
-  postcss-colormin@5.2.0(postcss@8.4.14):
+  postcss-colormin@5.2.0(postcss@8.5.34):
     dependencies:
       browserslist: 4.16.6
       caniuse-api: 3.0.0
       colord: 2.0.1
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-convert-values@5.0.1(postcss@8.4.14):
+  postcss-convert-values@5.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-discard-comments@5.0.1(postcss@8.4.14):
+  postcss-discard-comments@5.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
 
-  postcss-discard-duplicates@5.0.1(postcss@8.4.14):
+  postcss-discard-duplicates@5.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
 
-  postcss-discard-empty@5.0.1(postcss@8.4.14):
+  postcss-discard-empty@5.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
 
-  postcss-discard-overridden@5.0.1(postcss@8.4.14):
+  postcss-discard-overridden@5.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
 
-  postcss-import@14.1.0(postcss@8.4.14):
+  postcss-import@14.1.0(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
       read-cache: 1.0.0
       resolve: 1.22.0
 
-  postcss-js@4.0.0(postcss@8.4.14):
+  postcss-js@4.0.0(postcss@8.5.34):
     dependencies:
       camelcase-css: 2.0.1
-      postcss: 8.4.14
+      postcss: 8.5.34
 
-  postcss-load-config@3.0.1:
-    dependencies:
-      cosmiconfig: 7.0.0
-      import-cwd: 3.0.0
-
-  postcss-load-config@3.1.4(postcss@8.4.14)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)):
+  postcss-load-config@3.1.4(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)):
     dependencies:
       lilconfig: 2.0.5
       yaml: 1.10.2
     optionalDependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       ts-node: 10.4.0(@types/node@24.19.4)(typescript@6.0.3)
 
-  postcss-merge-longhand@5.0.2(postcss@8.4.14):
+  postcss-merge-longhand@5.0.2(postcss@8.5.34):
     dependencies:
       css-color-names: 1.0.1
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
-      stylehacks: 5.0.1(postcss@8.4.14)
+      stylehacks: 5.0.1(postcss@8.5.34)
 
-  postcss-merge-rules@5.0.2(postcss@8.4.14):
+  postcss-merge-rules@5.0.2(postcss@8.5.34):
     dependencies:
       browserslist: 4.16.6
       caniuse-api: 3.0.0
-      cssnano-utils: 2.0.1(postcss@8.4.14)
-      postcss: 8.4.14
+      cssnano-utils: 2.0.1(postcss@8.5.34)
+      postcss: 8.5.34
       postcss-selector-parser: 6.0.10
       vendors: 1.0.4
 
-  postcss-minify-font-values@5.0.1(postcss@8.4.14):
+  postcss-minify-font-values@5.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-minify-gradients@5.0.1(postcss@8.4.14):
+  postcss-minify-gradients@5.0.1(postcss@8.5.34):
     dependencies:
-      cssnano-utils: 2.0.1(postcss@8.4.14)
+      cssnano-utils: 2.0.1(postcss@8.5.34)
       is-color-stop: 1.1.0
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-minify-params@5.0.1(postcss@8.4.14):
+  postcss-minify-params@5.0.1(postcss@8.5.34):
     dependencies:
       alphanum-sort: 1.0.2
       browserslist: 4.16.6
-      cssnano-utils: 2.0.1(postcss@8.4.14)
-      postcss: 8.4.14
+      cssnano-utils: 2.0.1(postcss@8.5.34)
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
       uniqs: 2.0.0
 
-  postcss-minify-selectors@5.1.0(postcss@8.4.14):
+  postcss-minify-selectors@5.1.0(postcss@8.5.34):
     dependencies:
       alphanum-sort: 1.0.2
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-selector-parser: 6.0.10
 
-  postcss-nested@5.0.5(postcss@8.4.14):
+  postcss-nested@5.0.6(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
-      postcss-selector-parser: 6.0.6
-
-  postcss-nested@5.0.6(postcss@8.4.14):
-    dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-selector-parser: 6.0.10
 
-  postcss-normalize-charset@5.0.1(postcss@8.4.14):
+  postcss-normalize-charset@5.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
 
-  postcss-normalize-display-values@5.0.1(postcss@8.4.14):
+  postcss-normalize-display-values@5.0.1(postcss@8.5.34):
     dependencies:
-      cssnano-utils: 2.0.1(postcss@8.4.14)
-      postcss: 8.4.14
+      cssnano-utils: 2.0.1(postcss@8.5.34)
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-normalize-positions@5.0.1(postcss@8.4.14):
+  postcss-normalize-positions@5.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-normalize-repeat-style@5.0.1(postcss@8.4.14):
+  postcss-normalize-repeat-style@5.0.1(postcss@8.5.34):
     dependencies:
-      cssnano-utils: 2.0.1(postcss@8.4.14)
-      postcss: 8.4.14
+      cssnano-utils: 2.0.1(postcss@8.5.34)
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-normalize-string@5.0.1(postcss@8.4.14):
+  postcss-normalize-string@5.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-normalize-timing-functions@5.0.1(postcss@8.4.14):
+  postcss-normalize-timing-functions@5.0.1(postcss@8.5.34):
     dependencies:
-      cssnano-utils: 2.0.1(postcss@8.4.14)
-      postcss: 8.4.14
+      cssnano-utils: 2.0.1(postcss@8.5.34)
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-normalize-unicode@5.0.1(postcss@8.4.14):
+  postcss-normalize-unicode@5.0.1(postcss@8.5.34):
     dependencies:
       browserslist: 4.16.6
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-normalize-url@5.0.2(postcss@8.4.14):
+  postcss-normalize-url@5.0.2(postcss@8.5.34):
     dependencies:
       is-absolute-url: 3.0.3
       normalize-url: 6.0.1
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-normalize-whitespace@5.0.1(postcss@8.4.14):
+  postcss-normalize-whitespace@5.0.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-ordered-values@5.0.2(postcss@8.4.14):
+  postcss-ordered-values@5.0.2(postcss@8.5.34):
     dependencies:
-      cssnano-utils: 2.0.1(postcss@8.4.14)
-      postcss: 8.4.14
+      cssnano-utils: 2.0.1(postcss@8.5.34)
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-reduce-initial@5.0.1(postcss@8.4.14):
+  postcss-reduce-initial@5.0.1(postcss@8.5.34):
     dependencies:
       browserslist: 4.16.6
       caniuse-api: 3.0.0
-      postcss: 8.4.14
+      postcss: 8.5.34
 
-  postcss-reduce-transforms@5.0.1(postcss@8.4.14):
+  postcss-reduce-transforms@5.0.1(postcss@8.5.34):
     dependencies:
-      cssnano-utils: 2.0.1(postcss@8.4.14)
-      postcss: 8.4.14
+      cssnano-utils: 2.0.1(postcss@8.5.34)
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  postcss-reporter@7.0.2(postcss@8.4.14):
+  postcss-reporter@7.0.2(postcss@8.5.34):
     dependencies:
       colorette: 1.2.2
       lodash.difference: 4.5.0
@@ -4926,48 +4798,35 @@ snapshots:
       lodash.get: 4.4.2
       lodash.groupby: 4.6.0
       lodash.sortby: 4.7.0
-      postcss: 8.4.14
+      postcss: 8.5.34
 
   postcss-selector-parser@6.0.10:
     dependencies:
       cssesc: 3.0.0
       util-deprecate: 1.0.2
 
-  postcss-selector-parser@6.0.6:
+  postcss-svgo@5.0.2(postcss@8.5.34):
     dependencies:
-      cssesc: 3.0.0
-      util-deprecate: 1.0.2
-
-  postcss-svgo@5.0.2(postcss@8.4.14):
-    dependencies:
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
       svgo: 2.3.0
 
-  postcss-unique-selectors@5.0.1(postcss@8.4.14):
+  postcss-unique-selectors@5.0.1(postcss@8.5.34):
     dependencies:
       alphanum-sort: 1.0.2
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-selector-parser: 6.0.10
       uniqs: 2.0.0
 
-  postcss-url@10.1.3(postcss@8.4.14):
+  postcss-url@10.1.3(postcss@8.5.34):
     dependencies:
       make-dir: 3.1.0
       mime: 2.5.2
       minimatch: 3.0.4
-      postcss: 8.4.14
+      postcss: 8.5.34
       xxhashjs: 0.2.2
 
-  postcss-value-parser@4.1.0: {}
-
   postcss-value-parser@4.2.0: {}
-
-  postcss@8.4.14:
-    dependencies:
-      nanoid: 3.3.4
-      picocolors: 1.0.0
-      source-map-js: 1.0.2
 
   postcss@8.5.34:
     dependencies:
@@ -4991,10 +4850,6 @@ snapshots:
       normalize-package-data: 2.5.0
       path-type: 3.0.0
 
-  readdirp@3.5.0:
-    dependencies:
-      picomatch: 2.3.0
-
   readdirp@3.6.0:
     dependencies:
       picomatch: 2.3.0
@@ -5004,8 +4859,6 @@ snapshots:
   require-directory@2.1.1: {}
 
   resolve-from@4.0.0: {}
-
-  resolve-from@5.0.0: {}
 
   resolve@1.22.0:
     dependencies:
@@ -5119,8 +4972,6 @@ snapshots:
 
   sorters@1.0.0: {}
 
-  source-map-js@1.0.2: {}
-
   source-map-js@1.2.4: {}
 
   source-map@0.6.1: {}
@@ -5170,10 +5021,10 @@ snapshots:
 
   strip-bom@3.0.0: {}
 
-  stylehacks@5.0.1(postcss@8.4.14):
+  stylehacks@5.0.1(postcss@8.5.34):
     dependencies:
       browserslist: 4.16.6
-      postcss: 8.4.14
+      postcss: 8.5.34
       postcss-selector-parser: 6.0.10
 
   supports-color@10.2.2: {}
@@ -5194,7 +5045,7 @@ snapshots:
       '@sveltejs/load-config': 0.2.3
       chokidar: 4.0.3
       fdir: 6.5.0(picomatch@4.0.7)
-      picocolors: 1.0.0
+      picocolors: 1.1.1
       sade: 1.8.1
       svelte: 5.59.2
       typescript: 6.0.3
@@ -5239,7 +5090,7 @@ snapshots:
     dependencies:
       xstate: 4.13.0
 
-  tailwindcss@3.0.24(postcss@8.4.14)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)):
+  tailwindcss@3.0.24(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3)):
     dependencies:
       arg: 5.0.1
       chokidar: 3.5.3
@@ -5253,11 +5104,11 @@ snapshots:
       lilconfig: 2.0.5
       normalize-path: 3.0.0
       object-hash: 3.0.0
-      picocolors: 1.0.0
-      postcss: 8.4.14
-      postcss-js: 4.0.0(postcss@8.4.14)
-      postcss-load-config: 3.1.4(postcss@8.4.14)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3))
-      postcss-nested: 5.0.6(postcss@8.4.14)
+      picocolors: 1.1.1
+      postcss: 8.5.34
+      postcss-js: 4.0.0(postcss@8.5.34)
+      postcss-load-config: 3.1.4(postcss@8.5.34)(ts-node@10.4.0(@types/node@24.19.4)(typescript@6.0.3))
+      postcss-nested: 5.0.6(postcss@8.5.34)
       postcss-selector-parser: 6.0.10
       postcss-value-parser: 4.2.0
       quick-lru: 5.1.1
