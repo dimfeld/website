@@ -4,9 +4,9 @@
   "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {
-    "enabled": true
+    "enabled": true,
   },
   "assets": {
-    "binding": "ASSETS"
-  }
+    "binding": "ASSETS",
+  },
 }

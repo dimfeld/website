@@ -62,7 +62,11 @@ export const postSources: Source[] = [
     type: 'post',
     files: stripGlobbedPrefix(
       '../../posts/',
-      import.meta.glob('../../posts/*.md', { query: '?raw', import: 'default', eager: true })
+      import.meta.glob('../../posts/*.md', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
   },
   {
@@ -70,7 +74,11 @@ export const postSources: Source[] = [
     type: 'post',
     files: stripGlobbedPrefix(
       '../../posts/',
-      import.meta.glob('../../posts/*.html', { query: '?raw', import: 'default', eager: true })
+      import.meta.glob('../../posts/*.html', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
   },
   {
@@ -78,7 +86,11 @@ export const postSources: Source[] = [
     type: 'post',
     files: stripGlobbedPrefix(
       '../../pkm-pages/writing/',
-      import.meta.glob('../../pkm-pages/writing/*.html', { query: '?raw', import: 'default', eager: true })
+      import.meta.glob('../../pkm-pages/writing/*.html', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
     source: 'pkm',
   },
@@ -90,7 +102,11 @@ export const noteSources: Source[] = [
     type: 'note',
     files: stripGlobbedPrefix(
       '../../notes/',
-      import.meta.glob('../../notes/*.md', { query: '?raw', import: 'default', eager: true })
+      import.meta.glob('../../notes/*.md', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
   },
   {
@@ -98,7 +114,11 @@ export const noteSources: Source[] = [
     type: 'note',
     files: stripGlobbedPrefix(
       '../../notes/',
-      import.meta.glob('../../notes/*.html', { query: '?raw', import: 'default', eager: true })
+      import.meta.glob('../../notes/*.html', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
   },
   {
@@ -106,7 +126,11 @@ export const noteSources: Source[] = [
     type: 'note',
     files: stripGlobbedPrefix(
       '../../pkm-pages/notes/',
-      import.meta.glob('../../pkm-pages/notes/*.html', { query: '?raw', import: 'default', eager: true })
+      import.meta.glob('../../pkm-pages/notes/*.html', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
     source: 'pkm',
   },
@@ -118,7 +142,11 @@ export const journalSources: Source[] = [
     type: 'journal',
     files: stripGlobbedPrefix(
       '../../pkm-pages/journals/',
-      import.meta.glob('../../pkm-pages/journals/*.html', { query: '?raw', import: 'default', eager: true })
+      import.meta.glob('../../pkm-pages/journals/*.html', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
     source: 'pkm',
   },
@@ -144,7 +172,7 @@ export function lookupContent(sources: Source[], name: string): Post | null {
         source: source.source,
         ...result,
       };
-    } catch (e) {
+    } catch {
       continue;
     }
   }
@@ -231,6 +259,6 @@ export function readAllSources(sources: Source[]): Post[] {
 }
 
 export function stripContent(p: Post): PostInfo {
-  let { content, ...rest } = p;
+  let { content: _content, ...rest } = p;
   return rest;
 }

@@ -61,7 +61,9 @@ function cardInputs(post: Post) {
 async function cacheKey(inputs: ReturnType<typeof cardInputs>) {
   let data = new TextEncoder().encode(JSON.stringify(inputs));
   let digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, '0')
+  ).join('');
 }
 
 async function renderCard(inputs: ReturnType<typeof cardInputs>) {
@@ -107,7 +109,8 @@ async function renderCard(inputs: ReturnType<typeof cardInputs>) {
           { font: 'bold', text: `"${date}"`, color: '99c794' },
           {
             font: 'normal',
-            text: '\n};\n\nbuild_post(' + type + ')\n  .and_then(render_content)',
+            text:
+              '\n};\n\nbuild_post(' + type + ')\n  .and_then(render_content)',
           },
         ],
       },
@@ -132,7 +135,9 @@ function pngResponse(body: BodyInit, hash: string) {
 
 /** The edge cache for this data center. It is missing in some test environments. */
 function edgeCache(): Cache | undefined {
-  return typeof caches !== 'undefined' ? (caches as CacheStorage & { default?: Cache }).default : undefined;
+  return typeof caches !== 'undefined'
+    ? (caches as CacheStorage & { default?: Cache }).default
+    : undefined;
 }
 
 /**
@@ -145,7 +150,9 @@ export async function serveCardImage(post: Post, requestUrl: URL) {
   let hash = await cacheKey(inputs);
   let cache = dev ? undefined : edgeCache();
   let bucket = r2Bucket();
-  let cacheRequest = new Request(`${requestUrl.origin}/__og-image-cache/${hash}.png`);
+  let cacheRequest = new Request(
+    `${requestUrl.origin}/__og-image-cache/${hash}.png`
+  );
 
   let cached = await cache?.match(cacheRequest);
   if (cached) {
@@ -158,7 +165,10 @@ export async function serveCardImage(post: Post, requestUrl: URL) {
     png = await stored.arrayBuffer();
   } else {
     let rendered = await renderCard(inputs);
-    png = rendered.buffer.slice(rendered.byteOffset, rendered.byteOffset + rendered.byteLength) as ArrayBuffer;
+    png = rendered.buffer.slice(
+      rendered.byteOffset,
+      rendered.byteOffset + rendered.byteLength
+    ) as ArrayBuffer;
     if (bucket) {
       waitUntil(
         bucket.put(`og-image/${hash}.png`, png, {

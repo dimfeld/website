@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "trailingComma": "es5",
+  "arrowParens": "always",
+  "printWidth": 80,
+  "sortPackageJson": false,
+  "sortTailwindcss": {},
+  "ignorePatterns": [
+    "*.md",
+    "pkm-pages/**",
+    "notes/**",
+    "posts/**",
+    "static/**",
+    "worker-configuration.d.ts",
+    "pnpm-lock.yaml",
+    "export-logseq-notes.toml"
+  ]
+}

@@ -47,7 +47,9 @@ async function instantiateComponent(element: Element) {
 /** Mount all the dynamic components in the page. Returns a function that unmounts them. */
 export default async function instantiateComponents() {
   let divs = Array.from(document.querySelectorAll('[data-component]'));
-  let instances = await Promise.all(divs.map((div) => instantiateComponent(div)));
+  let instances = await Promise.all(
+    divs.map((div) => instantiateComponent(div))
+  );
 
   return () => {
     for (let instance of instances) {

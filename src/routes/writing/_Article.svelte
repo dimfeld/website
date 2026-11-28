@@ -30,6 +30,7 @@
   } = $props();
   $effect(() => {
     // Read `content` so that the dynamic components are mounted again when it changes.
+    // oxlint-disable-next-line no-unused-expressions
     content;
 
     let cancelled = false;

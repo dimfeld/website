@@ -33,7 +33,10 @@ function watchContent(): Plugin {
         contentType = 'notes';
       } else if (contentType === 'pkm-pages/journals') {
         contentType = 'journals';
-      } else if (contentType === 'pkm-pages/writing' || contentType === 'posts') {
+      } else if (
+        contentType === 'pkm-pages/writing' ||
+        contentType === 'posts'
+      ) {
         contentType = 'writing';
       }
 

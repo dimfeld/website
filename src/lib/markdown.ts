@@ -6,7 +6,6 @@ import abbr from 'markdown-it-abbr';
 import toc from 'markdown-it-toc-done-right';
 import anchor from 'markdown-it-anchor';
 import container from '@gerhobbelt/markdown-it-container';
-import StateCore from 'markdown-it/lib/rules_core/state_core';
 import { transformLinkToAbsolute } from './transforms';
 
 hljsSvelte(highlight);
@@ -33,7 +32,9 @@ export default function renderer() {
       if (lang && highlight.getLanguage(lang)) {
         try {
           return highlight.highlight(lang, str).value;
-        } catch (__) {}
+        } catch {
+          // Fall back to the default escaping.
+        }
       }
 
       return ''; // use external default escaping
@@ -103,7 +104,13 @@ export default function renderer() {
     return `<a href="${env.url}#fnref${id}" class="footnote-backref">\u21a9\uFE0E</a>`;
   };
 
-  function renderSideBySide(tokens: any[], idx: number, options: any, env: any, slf: any) {
+  function renderSideBySide(
+    tokens: any[],
+    idx: number,
+    options: any,
+    env: any,
+    slf: any
+  ) {
     let token = tokens[idx];
     let markup = token.markup;
     let markupTokens = r.parse(markup, env);

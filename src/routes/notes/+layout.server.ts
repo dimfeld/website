@@ -1,6 +1,6 @@
 import { stripContent, readAllSources, noteSources } from '#lib/readPosts.js';
 import type { Post } from '#lib/readPosts.js';
-import { createTagsLookup, formatTag } from '#lib/tags.js';
+import { createTagsLookup } from '#lib/tags.js';
 import sorter from 'sorters';
 
 export async function load() {
