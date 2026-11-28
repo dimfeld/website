@@ -10,3 +10,5 @@ node_modules
 # Old Vercel build output
 .vercel
 .vercel_build_output
+# Content import reports
+import-report.md

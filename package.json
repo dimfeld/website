@@ -14,7 +14,8 @@
     "build-notes": "rimraf pkm-pages/* && export-logseq-notes",
     "lint": "oxlint",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "import-content": "node --import tsx scripts/import-content/import.ts"
   },
   "dependencies": {
     "@dimfeld/create-social-card-wasm": "^0.3.0",
@@ -27,11 +28,14 @@
     "just-camel-case": "^6.0.1",
     "just-capitalize": "^3.0.1",
     "just-unique": "^4.0.1",
+    "katex": "^0.19.1",
     "lodash-es": "~4.17.21",
     "markdown-it": "^11.0.0",
     "markdown-it-abbr": "^1.0.4",
     "markdown-it-anchor": "^5.2.5",
     "markdown-it-footnote": "^3.0.2",
+    "markdown-it-task-lists": "^2.1.1",
+    "markdown-it-texmath": "^1.0.0",
     "markdown-it-toc-done-right": "^4.1.0",
     "rss": "^1.2.2",
     "sorters": "^1.0.0",
@@ -47,6 +51,7 @@
     "@types/markdown-it": "^0.0.9",
     "@types/node": "^24.19.4",
     "@types/rss": "^0.0.28",
+    "@types/turndown": "^5.0.6",
     "autoprefixer": "^10.2.6",
     "cssnano": "^5.0.6",
     "npm-run-all": "^4.1.5",
@@ -62,6 +67,9 @@
     "svelte-check": "^4.7.8",
     "svelte-rough-notation": "^0.1.4",
     "tailwindcss": "^3.0.24",
+    "tsx": "^4.23.15",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
     "typescript": "^6.0.3",
     "vite": "^8.4.0",
     "wrangler": "^4.169.0"

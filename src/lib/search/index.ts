@@ -1,4 +1,4 @@
-import type { PostInfo } from '#lib/readPosts.js';
+import type { PostInfo } from '#lib/content-types.js';
 import { getContext, setContext } from 'svelte';
 import { derived, writable, type Readable, type Writable } from 'svelte/store';
 import sorter from 'sorters';

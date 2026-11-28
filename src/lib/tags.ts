@@ -1,5 +1,5 @@
 import capitalize from 'just-capitalize';
-import type { PostInfo } from './readPosts';
+import type { PostInfo } from '#lib/content-types.js';
 
 export function formatTag(tag: string) {
   return tag

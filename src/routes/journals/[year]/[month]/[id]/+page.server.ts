@@ -1,14 +1,12 @@
 import type { PageServerLoad } from './$types';
-import { journalSources, lookupContent } from '#lib/readPosts.js';
 import { error } from '@sveltejs/kit';
+import { getContent } from '#lib/server/content.js';
 
-export const load: PageServerLoad = ({ params }) => {
-  let post = lookupContent(journalSources, params.id);
+export const load: PageServerLoad = async ({ params }) => {
+  let post = await getContent('journal', params.id);
   if (!post) {
-    error(404, 'not found');
+    error(404, 'Not found');
   }
 
-  return {
-    post,
-  };
+  return { post };
 };

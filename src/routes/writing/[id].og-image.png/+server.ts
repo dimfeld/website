@@ -1,15 +1,14 @@
 import { error, type RequestHandler } from '@sveltejs/kit';
 import { serveCardImage } from '#lib/og-image/generate.js';
-import { lookupContent, postSources } from '#lib/readPosts.js';
+import { getContent } from '#lib/server/content.js';
 
-// Generated on request. The root layout turns on prerendering for everything else.
 export const prerender = false;
 
-export const GET: RequestHandler = async function GET({ params, url }) {
-  let post = lookupContent(postSources, params.id!);
-  if (!post) {
+export const GET: RequestHandler = async function GET({ params }) {
+  let entry = await getContent('post', params.id!);
+  if (!entry) {
     error(404, 'Not found');
   }
 
-  return serveCardImage(post, url);
+  return serveCardImage(entry);
 };

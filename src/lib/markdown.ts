@@ -6,7 +6,16 @@ import abbr from 'markdown-it-abbr';
 import toc from 'markdown-it-toc-done-right';
 import anchor from 'markdown-it-anchor';
 import container from '@gerhobbelt/markdown-it-container';
-import { transformLinkToAbsolute } from './transforms';
+import taskLists from 'markdown-it-task-lists';
+import texmath from 'markdown-it-texmath';
+import katex from 'katex';
+import { transformLinkToAbsolute } from './transforms.js';
+
+/**
+ * The version of the Markdown renderer. Increase it when a change to the renderer changes its
+ * HTML output, so that HTML stored in the database is rendered again.
+ */
+export const RENDERER_VERSION = 1;
 
 hljsSvelte(highlight);
 
@@ -59,7 +68,15 @@ export default function renderer() {
       content: renderSideBySide,
     })
     .use(container, 'note', boxContainer('note'))
-    .use(container, 'warn', boxContainer('warn'));
+    .use(container, 'warn', boxContainer('warn'))
+    // `- [ ]` and `- [x]` items render as disabled checkboxes.
+    .use(taskLists, { enabled: false })
+    // `$inline$` and `$$display$$` TeX, rendered to HTML with KaTeX.
+    .use(texmath, {
+      engine: katex,
+      delimiters: 'dollars',
+      katexOptions: { throwOnError: false },
+    });
 
   r.renderer.rules.footnote_ref = function render_footnote_ref(
     tokens,

@@ -1,31 +1,20 @@
-import { error } from '@sveltejs/kit';
-import { createHash } from 'node:crypto';
-import renderFactory from '#lib/markdown.js';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import { load } from 'cheerio/slim';
-import * as labels from '../../../postMeta';
 import RSS from 'rss';
 import sorter from 'sorters';
-import {
-  type Post,
-  noteSources,
-  postSources,
-  journalSources,
-  readAllSources,
-  type PostType,
-} from '#lib/readPosts.js';
-import { transformLinkToAbsolute, journalLink } from '#lib/transforms.js';
+import type { Post } from '#lib/content-types.js';
+import { contentPath, listContentWithBody } from '#lib/server/content.js';
+import { transformLinkToAbsolute } from '#lib/transforms.js';
 
-export let prerender = true;
+export const prerender = false;
 
-let statuses: any = {};
-for (let status of labels.statuses) {
-  statuses[status.id] = status;
-}
+const HOST = 'https://imfeld.dev';
+const ITEMS = 20;
 
 function formatPostHeader(post: Post) {
   let headerLines = [];
 
-  if (post.tags && post.tags.length) {
+  if (post.tags?.length) {
     headerLines.push(`Tags: ${post.tags.join(', ')}`);
   }
 
@@ -33,102 +22,87 @@ function formatPostHeader(post: Post) {
     headerLines.push(`Confidence: ${post.confidence}`);
   }
 
-  if (headerLines.length) {
-    return `<p>${headerLines.join('<br />\n')}</p>`;
-  } else {
-    return '';
-  }
+  return headerLines.length ? `<p>${headerLines.join('<br />\n')}</p>` : '';
 }
 
-export async function GET({ params }) {
-  let type = params.type;
-  let host = `https://imfeld.dev`;
-
-  let title = `Daniel Imfeld's blog`;
-  let url = `${host}/rss/${type}.xml`;
-  let posts: Post[];
-  // Get whichever type of post we want. These are already sorted in descending date order so we
-  // only need to sort again if combining them.
+async function feedPosts(type: string) {
   if (type === 'writing') {
-    posts = readAllSources(postSources);
-    title += ' - Writing';
+    return {
+      title: 'Writing',
+      posts: await listContentWithBody('post', { limit: ITEMS }),
+    };
   } else if (type === 'journals') {
-    posts = readAllSources(journalSources);
-    title += ' - Notes';
+    return {
+      title: 'Notes',
+      posts: await listContentWithBody('journal', { limit: ITEMS }),
+    };
   } else if (type === 'notes') {
-    posts = readAllSources(noteSources);
-    title += ' - Notes';
+    return {
+      title: 'Notes',
+      posts: await listContentWithBody('note', { limit: ITEMS }),
+    };
   } else if (type === 'all') {
-    title += ' - All Content';
-    let p = readAllSources(postSources);
-    let n = readAllSources(noteSources);
-    let j = readAllSources(journalSources);
-    posts = [...p, ...n, ...j];
-  } else {
-    error(404, 'not found');
+    let lists = await Promise.all(
+      (['post', 'note', 'journal'] as const).map((t) =>
+        listContentWithBody(t, { limit: ITEMS })
+      )
+    );
+    let posts = lists
+      .flat()
+      .sort(sorter({ value: 'date', descending: true }))
+      .slice(0, ITEMS);
+    return { title: 'All Content', posts };
   }
 
-  posts = posts.sort(sorter({ value: 'date', descending: true })).slice(0, 20);
+  error(404, 'Not found');
+}
 
-  let render = renderFactory();
+export const GET: RequestHandler = async function GET({ params }) {
+  let type = params.type!;
+  let { title, posts } = await feedPosts(type);
 
   let feed = new RSS({
-    title,
+    title: `Daniel Imfeld's blog - ${title}`,
     managingEditor: 'Daniel Imfeld',
     description: `Daniel Imfeld's Writing and Notes`,
-    feed_url: url,
-    site_url: host,
+    feed_url: `${HOST}/rss/${type}.xml`,
+    site_url: HOST,
     copyright: 'Daniel Imfeld 2021',
     categories: ['technology', 'programming'],
     language: 'English',
   });
 
-  const urlBases: Record<PostType, string> = {
-    post: 'writing',
-    note: 'notes',
-    journal: 'journals',
-  };
-
   for (let post of posts) {
-    let type = urlBases[post.type];
-    let path =
-      post.type === 'journal' ? journalLink(post.id) : `/${type}/${post.id}`;
-    let fullUrl = `${host}${path}`;
-    let desc;
-    if (post.format === 'md') {
-      let body = render(post.content, { url: path, host });
-      desc = formatPostHeader(post) + body;
-    } else if (post.format === 'html') {
-      desc = post.content;
-    } else {
-      desc = post.summary || '';
-    }
+    let path = contentPath(post.type, post.id);
+    let fullUrl = `${HOST}${path}`;
 
-    let $ = load(desc);
+    // Logseq pages never had the tags header.
+    let header = post.source === 'pkm' ? '' : formatPostHeader(post);
+    let $ = load(header + post.content);
+
     $('div[data-component]')
       .not('[data-no-fallback]')
-      .filter((i, el) => {
-        return $(el).text().trim().length === 0;
-      })
+      .filter((_i, el) => $(el).text().trim().length === 0)
       .append(
         `<p><a href="${fullUrl}">View this post on the website</a> for an interactive example.</p>`
       );
 
-    $('a').each((i, el) => {
-      el.attribs.href = transformLinkToAbsolute(el.attribs.href, path, host);
+    // Feed readers need absolute URLs.
+    $('a[href]').each((_i, el) => {
+      el.attribs.href = transformLinkToAbsolute(el.attribs.href, path, HOST);
     });
-
-    desc = $.html();
-
-    let guid = createHash('sha256').update(desc).digest('hex');
+    $('img[src]').each((_i, el) => {
+      el.attribs.src = transformLinkToAbsolute(el.attribs.src, path, HOST);
+    });
 
     feed.item({
       date: post.date,
       title: post.title,
-      description: desc,
+      description: $.html(),
       url: fullUrl,
       categories: post.tags || [],
-      guid,
+      // The URL stays the same when the entry is edited, so edits do not show up as new items.
+      guid: fullUrl,
     });
   }
 
@@ -137,4 +111,4 @@ export async function GET({ params }) {
       'Content-Type': 'application/rss+xml',
     },
   });
-}
+};

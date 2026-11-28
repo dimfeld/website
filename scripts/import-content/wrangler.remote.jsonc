@@ -1,0 +1,15 @@
+// Used only by import.ts --remote: the same D1 database as wrangler.jsonc, marked remote so that
+// getPlatformProxy connects to production instead of the local copy.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "website-content-import",
+  "compatibility_date": "2026-11-27",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "website",
+      "database_id": "584ac3a0-6f0e-47c3-a9b2-71c62fbff33f",
+      "remote": true,
+    },
+  ],
+}
