@@ -5,6 +5,8 @@ import { contentVersion } from '#lib/server/content.js';
 
 /** How long browsers keep a page. Short, so that new content shows up soon. */
 const BROWSER_MAX_AGE = 60;
+/** Change this to stop using every cached page, for example after a change to the key format. */
+const CACHE_KEY_FORMAT = 2;
 /** How long the edge cache keeps a page. Any content change makes it stale sooner. */
 const EDGE_MAX_AGE = 7 * 24 * 60 * 60;
 
@@ -61,7 +63,10 @@ async function cachedResolve(
   resolve: Parameters<Handle>[0]['resolve']
 ) {
   let cache = dev ? undefined : edgeCache();
-  let { request, url } = event;
+  let { request } = event;
+  // Use the raw request URL. SvelteKit removes the `/__data.json` suffix from `event.url`, so
+  // `event.url` is the same for a page and for the JSON data that client navigation loads.
+  let url = new URL(request.url);
   if (
     !cache ||
     request.method !== 'GET' ||
@@ -72,7 +77,7 @@ async function cachedResolve(
 
   let version = await contentVersion();
   let cacheKey = new Request(
-    `${url.origin}/__page-cache/${encodeURIComponent(version)}${url.pathname}${url.search}`
+    `${url.origin}/__page-cache/${CACHE_KEY_FORMAT}/${encodeURIComponent(version)}${url.pathname}${url.search}`
   );
 
   let cached = await cache.match(cacheKey);
