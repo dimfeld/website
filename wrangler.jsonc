@@ -9,6 +9,14 @@
   "assets": {
     "binding": "ASSETS",
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "website",
+      "database_id": "584ac3a0-6f0e-47c3-a9b2-71c62fbff33f",
+      "migrations_dir": "migrations",
+    },
+  ],
   "r2_buckets": [
     // Serves images.imfeld.dev (custom domain on the bucket, not through the Worker).
     { "binding": "IMAGES", "bucket_name": "images" },

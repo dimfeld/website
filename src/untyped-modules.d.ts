@@ -10,3 +10,5 @@ declare module 'markdown-it-abbr';
 declare module 'markdown-it-toc-done-right';
 declare module 'markdown-it-anchor';
 declare module '@gerhobbelt/markdown-it-container';
+declare module 'markdown-it-task-lists';
+declare module 'markdown-it-texmath';
