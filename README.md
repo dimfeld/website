@@ -42,17 +42,61 @@ The import skips entries that Micropub has edited, and lists them in its report.
 
 ## Deploy
 
-Workers Builds deploys `master` (build command `pnpm build`, deploy command
-`npx wrangler deploy`). Other branches get Preview deployments.
+There are two Workers, and they deploy separately. Both use the D1 database `website`.
+
+| What | On a push to `master` | Otherwise |
+| --- | --- | --- |
+| Site (Worker `website`) | Workers Builds builds and deploys it | `pnpm cf-deploy` |
+| Micropub (Worker `website-micropub`) | Nothing, until it has its own Workers Builds project (below) | `pnpm --filter @dimfeld/website-micropub run deploy` |
+| D1 migrations (`migrations/`) | Nothing | `pnpm exec wrangler d1 migrations apply website --remote` |
+| Secrets (`PURGE_SECRET`) | Nothing needed: secrets stay set across deploys | `wrangler secret put` (see Micropub setup) |
+
+### Site
+
+Workers Builds project `website`: production branch `master`, build command `pnpm build`, deploy
+command `npx wrangler deploy`. Other branches get Preview deployments, which use the production D1
+database and R2 bucket (see `previews` in `wrangler.jsonc`) and have no Workers Cache.
 
 ```sh
 pnpm build                # Output goes to .svelte-kit/cloudflare
 pnpm exec wrangler dev -c .svelte-kit/cloudflare/worker/wrangler.json   # Run the build in workerd
 pnpm cf-deploy            # Build and deploy from your machine
-pnpm exec wrangler d1 migrations apply website --remote   # Builds do not apply migrations
 ```
 
 Run `pnpm cf-typegen` after you change `wrangler.jsonc`.
+
+### Micropub Worker
+
+Deploy it from your machine with `pnpm --filter @dimfeld/website-micropub run deploy`.
+
+To deploy it on every push instead, create a second Workers Builds project from the same
+repository:
+
+- Worker name: `website-micropub` (must match `workers/micropub/wrangler.jsonc`)
+- Root directory: `workers/micropub`
+- Build command: none (wrangler bundles the Worker during deploy)
+- Deploy command: `npx wrangler deploy -c wrangler.jsonc`
+- Build watch paths: `workers/micropub/**`, `src/lib/markdown.ts`, `src/lib/transforms.ts` and
+  `pnpm-lock.yaml` (the Worker bundles the site's Markdown renderer)
+- Builds for non-production branches: off. A preview would write to the production database.
+
+The site project can then exclude `workers/**` from its watch paths.
+
+### Database migrations
+
+Builds never apply migrations. When a change adds a file to `migrations/`:
+
+1. Write the migration so that the code that is live now still works with it (add tables and
+   columns; do not rename or drop anything that code still reads).
+2. Apply it locally and test: `pnpm exec wrangler d1 migrations apply website --local`.
+3. Apply it to production **before** the code that needs it deploys:
+   `pnpm exec wrangler d1 migrations apply website --remote`.
+4. Push or deploy the code. If both Workers use the change, deploy both.
+5. To remove something later, first deploy code that no longer uses it, then add a migration that
+   drops it.
+
+`pnpm exec wrangler d1 migrations list website --remote` shows which migrations production still
+needs.
 
 ## Micropub and IndieAuth (`workers/micropub`)
 
@@ -79,7 +123,7 @@ The site's home page links these endpoints with `<link rel="micropub">` and rela
 
 ### Setup
 
-1. Apply the migrations to the remote database (see above).
+1. Apply the migrations to the remote database (see Database migrations).
 2. Set the same random secret on both Workers:
    `wrangler secret put PURGE_SECRET` (in the repo root, and in `workers/micropub`).
 3. In Cloudflare Zero Trust, create a self-hosted Access application for
@@ -87,9 +131,7 @@ The site's home page links these endpoints with `<link rel="micropub">` and rela
    (`<team>.cloudflareaccess.com`) and its Application Audience (AUD) tag into `ACCESS_TEAM_DOMAIN`
    and `ACCESS_AUD` in `workers/micropub/wrangler.jsonc`. Until then the consent page refuses
    every request.
-4. Deploy with `pnpm --filter @dimfeld/website-micropub run deploy`, or create a Workers Builds project
-   with root directory `workers/micropub` and deploy command `npx wrangler deploy`. Do not enable
-   builds for non-production branches: a preview would write to the production database.
+4. Deploy it (see Micropub Worker under Deploy).
 
 ### Local development
 
