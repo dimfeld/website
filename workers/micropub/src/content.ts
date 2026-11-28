@@ -87,7 +87,13 @@ export function parseEntryUrl(siteUrl: string, url: string) {
     return null;
   }
 
-  let path = decodeURIComponent(parsed.pathname).replace(/\/$/, '');
+  let path: string;
+  try {
+    path = decodeURIComponent(parsed.pathname).replace(/\/$/, '');
+  } catch {
+    // A malformed percent escape.
+    return null;
+  }
   let m = path.match(/^\/writing\/(.+)$/);
   if (m) {
     return { type: 'article' as const, slug: m[1] };

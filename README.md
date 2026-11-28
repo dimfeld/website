@@ -20,6 +20,8 @@ pnpm exec wrangler d1 migrations apply website --local
 pnpm import-content
 ```
 
+The import skips entries that Micropub has edited, and lists them in its report.
+
 ## How the site works
 
 - **Content:** the `content` table in D1 (`migrations/`) holds articles (`/writing`), notes
@@ -67,7 +69,8 @@ The site's home page links these endpoints with `<link rel="micropub">` and rela
 
 - **Post types:** `mp-channel` chooses `writing`, `notes` or `journals`. Without it, a post with a
   `name` becomes a note, and a post without one becomes today's daily update. Another update on the
-  same day is appended to it. "Today" uses `SITE_TIME_ZONE`.
+  same day is appended to it, if both are drafts or both are published. A deleted update blocks new
+  posts for its day until it is undeleted. "Today" uses `SITE_TIME_ZONE`.
 - **Content:** Markdown, or HTML (kept as is). `post-status=draft` makes a draft. Deleted entries
   return 410 on the site.
 - **Scopes:** `create`, `update`, `delete`, `undelete`, `media`, and `draft` (create drafts only). Reading posts back with `q=source` needs `update`.

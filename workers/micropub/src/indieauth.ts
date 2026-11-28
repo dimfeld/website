@@ -115,6 +115,32 @@ interface ClientInfo {
 }
 
 /** The client's metadata: a JSON document, or `<link rel="redirect_uri">` tags in HTML. */
+/** Decode the HTML entities that can appear in attribute values and titles. */
+function decodeEntities(value: string) {
+  return value.replace(
+    /&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|#39);/gi,
+    (m, code: string) => {
+      let lower = code.toLowerCase();
+      if (lower.startsWith('#x')) {
+        return String.fromCodePoint(parseInt(lower.slice(2), 16));
+      }
+      if (lower.startsWith('#')) {
+        return String.fromCodePoint(parseInt(lower.slice(1), 10));
+      }
+      return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[lower] ?? m;
+    }
+  );
+}
+
+/** A URL in a standard form for comparison, or null. */
+function normalizeUrl(value: string) {
+  try {
+    return new URL(value).toString();
+  } catch {
+    return null;
+  }
+}
+
 /** At most this much of a client's metadata document is read. */
 const MAX_CLIENT_DOC_BYTES = 512 * 1024;
 
@@ -178,21 +204,44 @@ async function fetchClientInfo(
         return { redirectUris: [] };
       }
       let redirectUris = Array.isArray(json.redirect_uris)
-        ? json.redirect_uris.filter((u): u is string => typeof u === 'string')
+        ? json.redirect_uris
+            .filter((u): u is string => typeof u === 'string')
+            .map((u) => normalizeUrl(u))
+            .filter((u): u is string => u !== null)
         : [];
       let name =
         typeof json.client_name === 'string' ? json.client_name : undefined;
       return { name, redirectUris };
     }
 
-    let redirectUris = Array.from(
-      text.matchAll(/<link\b[^>]*\brel=["']?[^"'>]*\bredirect_uri\b[^>]*>/gi),
-      (m) => m[0].match(/\bhref=["']?([^"'\s>]+)/i)?.[1]
-    )
-      .filter((href): href is string => Boolean(href))
-      .map((href) => new URL(href, clientId).toString());
-    let name = text.match(/<title>([^<]{1,100})<\/title>/i)?.[1]?.trim();
-    return { name, redirectUris };
+    // HTMLRewriter parses the page in linear time (a regex here could backtrack badly).
+    let redirectUris: string[] = [];
+    let name = '';
+    await new HTMLRewriter()
+      .on('link[href]', {
+        element(el) {
+          let rel = (el.getAttribute('rel') ?? '').toLowerCase().split(/\s+/);
+          let href = el.getAttribute('href');
+          if (rel.includes('redirect_uri') && href) {
+            try {
+              redirectUris.push(
+                new URL(decodeEntities(href), clientId).toString()
+              );
+            } catch {
+              // Not a URL.
+            }
+          }
+        },
+      })
+      .on('title', {
+        text(chunk) {
+          name += chunk.text;
+        },
+      })
+      .transform(new Response(text))
+      .arrayBuffer();
+    name = decodeEntities(name.trim()).slice(0, 100);
+    return { name: name || undefined, redirectUris };
   } catch {
     return { redirectUris: [] };
   }
@@ -216,7 +265,11 @@ async function checkRedirectUri(
   } catch {
     return { ok: false as const, client };
   }
-  return { ok: client.redirectUris.includes(redirectUri), client };
+  let normalized = normalizeUrl(redirectUri);
+  return {
+    ok: normalized !== null && client.redirectUris.includes(normalized),
+    client,
+  };
 }
 
 interface AuthRequest {
@@ -231,7 +284,10 @@ interface AuthRequest {
 }
 
 /** Check the parameters of an authorization request. Returns an error message or the request. */
-async function parseAuthRequest(params: Record<string, string | undefined>) {
+async function parseAuthRequest(
+  params: Record<string, string | undefined>,
+  options: { checkClient: boolean }
+) {
   let responseType = params.response_type ?? 'code';
   if (responseType !== 'code' && responseType !== 'id') {
     return 'Unsupported response_type';
@@ -240,13 +296,22 @@ async function parseAuthRequest(params: Record<string, string | undefined>) {
   if (!clientId) {
     return 'Missing or invalid client_id';
   }
-  let redirect = await checkRedirectUri(
-    clientId,
-    params.client_id!,
-    params.redirect_uri
-  );
-  if (!redirect.ok) {
-    return 'The redirect_uri does not belong to this client';
+  if (!params.redirect_uri || !normalizeUrl(params.redirect_uri)) {
+    return 'Missing or invalid redirect_uri';
+  }
+  // Fetching the client's metadata costs a request to another site, so only the consent page,
+  // behind Cloudflare Access, does it. /auth checks the syntax only.
+  let client: ClientInfo = { redirectUris: [] };
+  if (options.checkClient) {
+    let redirect = await checkRedirectUri(
+      clientId,
+      params.client_id!,
+      params.redirect_uri
+    );
+    if (!redirect.ok) {
+      return 'The redirect_uri does not belong to this client';
+    }
+    client = redirect.client;
   }
   if (!params.state) {
     return 'Missing state';
@@ -265,7 +330,7 @@ async function parseAuthRequest(params: Record<string, string | undefined>) {
     state: params.state,
     codeChallenge: params.code_challenge,
     scopes,
-    client: redirect.client,
+    client,
   } satisfies AuthRequest;
 }
 
@@ -343,9 +408,10 @@ indieauth.get('/.well-known/oauth-authorization-server', (c) => {
 });
 
 indieauth.get('/auth', async (c) => {
-  let request = await parseAuthRequest(c.req.query());
+  // Syntax only. The consent page checks the redirect_uri against the client before anything
+  // redirects to it.
+  let request = await parseAuthRequest(c.req.query(), { checkClient: false });
   if (typeof request === 'string') {
-    // Never redirect to an unchecked redirect_uri.
     return errorPage(c, 400, request);
   }
   let consent = new URL('/auth/consent', c.req.url);
@@ -360,7 +426,7 @@ indieauth.get('/auth/consent', async (c) => {
   }
 
   let params = c.req.query();
-  let request = await parseAuthRequest(params);
+  let request = await parseAuthRequest(params, { checkClient: true });
   if (typeof request === 'string') {
     return errorPage(c, 400, request);
   }
@@ -429,10 +495,10 @@ indieauth.post('/auth/consent', async (c) => {
     .concat(form.scope ?? [])
     .filter((s): s is string => typeof s === 'string');
 
-  let request = await parseAuthRequest({
-    ...params,
-    scope: approvedScopes.join(' '),
-  });
+  let request = await parseAuthRequest(
+    { ...params, scope: approvedScopes.join(' ') },
+    { checkClient: true }
+  );
   if (typeof request === 'string') {
     return errorPage(c, 400, request);
   }
@@ -449,6 +515,11 @@ indieauth.post('/auth/consent', async (c) => {
   }
 
   let code = randomSecret();
+  // Remove codes that can no longer be used.
+  await c.env.DB.prepare(
+    `DELETE FROM auth_codes
+      WHERE used_at IS NOT NULL OR expires_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
+  ).run();
   await c.env.DB.prepare(
     `INSERT INTO auth_codes (code_hash, client_id, redirect_uri, scope, me, code_challenge,
         code_challenge_method, expires_at)

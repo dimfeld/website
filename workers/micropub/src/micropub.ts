@@ -14,7 +14,7 @@ import {
   uniqueSlug,
   type Entry,
 } from './content.ts';
-import { MediaError, storeMedia } from './media.ts';
+import { checkMedia, MediaError, storeMedia } from './media.ts';
 import { purgeSiteCache } from './site.ts';
 import { authenticate, type TokenInfo } from './tokens.ts';
 import { CHANNELS, type AppEnv, type ContentType } from './types.ts';
@@ -55,22 +55,72 @@ interface ParsedRequest {
 }
 
 /** Parse a form-encoded, multipart or JSON Micropub request. */
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Check that a value is an object whose values are all arrays, and copy it without a prototype. */
+function propertyMap(value: unknown, what: string): Properties {
+  if (!isObject(value)) {
+    throw new RequestError(400, 'invalid_request', `${what} must be an object`);
+  }
+  let map: Properties = Object.create(null);
+  for (let [key, values] of Object.entries(value)) {
+    if (!Array.isArray(values)) {
+      throw new RequestError(
+        400,
+        'invalid_request',
+        `${what}.${key} must be an array`
+      );
+    }
+    map[key] = values;
+  }
+  return map;
+}
+
+/** Parse a form-encoded, multipart or JSON Micropub request. */
 async function parseRequest(c: Context<AppEnv>): Promise<ParsedRequest> {
   let contentType = c.req.header('Content-Type') ?? '';
 
   if (contentType.includes('application/json')) {
-    let body = (await c.req.json()) as Record<string, any>;
-    if (body.action) {
+    let body: unknown = await c.req.json();
+    if (!isObject(body)) {
+      throw new RequestError(
+        400,
+        'invalid_request',
+        'The body must be a JSON object'
+      );
+    }
+
+    if (body.action !== undefined) {
+      if (typeof body.action !== 'string' || typeof body.url !== 'string') {
+        throw new RequestError(
+          400,
+          'invalid_request',
+          'action and url must be strings'
+        );
+      }
+      let del = body.delete;
+      if (
+        del !== undefined &&
+        !(Array.isArray(del) && del.every((d) => typeof d === 'string'))
+      ) {
+        del = propertyMap(del, 'delete');
+      }
       return {
-        action: body.action,
+        action: body.action as ParsedRequest['action'],
         url: body.url,
-        properties: {},
-        replace: body.replace,
-        add: body.add,
-        delete: body.delete,
-        files: {},
+        properties: Object.create(null),
+        replace:
+          body.replace === undefined
+            ? undefined
+            : propertyMap(body.replace, 'replace'),
+        add: body.add === undefined ? undefined : propertyMap(body.add, 'add'),
+        delete: del as ParsedRequest['delete'],
+        files: Object.create(null),
       };
     }
+
     if (!Array.isArray(body.type) || !body.type.includes('h-entry')) {
       throw new RequestError(
         400,
@@ -78,26 +128,40 @@ async function parseRequest(c: Context<AppEnv>): Promise<ParsedRequest> {
         'Only h-entry posts are supported'
       );
     }
-    return { action: 'create', properties: body.properties ?? {}, files: {} };
+    return {
+      action: 'create',
+      properties: propertyMap(body.properties ?? {}, 'properties'),
+      files: Object.create(null),
+    };
   }
 
-  // Form-encoded or multipart. `category[]` and repeated keys become arrays.
-  let form = await c.req.parseBody({ all: true });
-  let properties: Properties = {};
-  let files: Record<string, File[]> = {};
-  let fields: Record<string, string> = {};
+  // Form-encoded or multipart. `category[]` and repeated keys become arrays. Objects without a
+  // prototype keep keys such as `__proto__` harmless.
+  let form = await c.req.formData();
+  let properties: Properties = Object.create(null);
+  let files: Record<string, File[]> = Object.create(null);
+  let fields: Record<string, string> = Object.create(null);
 
-  for (let [rawKey, rawValue] of Object.entries(form)) {
+  for (let [rawKey, value] of form.entries()) {
     let key = rawKey.replace(/\[\]$/, '');
-    let values = Array.isArray(rawValue) ? rawValue : [rawValue];
-    for (let value of values) {
-      if (value instanceof File) {
-        (files[key] ??= []).push(value);
-      } else if (['h', 'action', 'url', 'access_token'].includes(key)) {
-        fields[key] = value;
-      } else {
-        (properties[key] ??= []).push(value);
+    if (value instanceof File) {
+      if (key !== 'photo') {
+        throw new RequestError(
+          400,
+          'invalid_request',
+          `Files are only accepted as "photo"`
+        );
       }
+      (files[key] ??= []).push(value);
+    } else if (
+      key === 'h' ||
+      key === 'action' ||
+      key === 'url' ||
+      key === 'access_token'
+    ) {
+      fields[key] = value;
+    } else {
+      (properties[key] ??= []).push(value);
     }
   }
 
@@ -105,7 +169,7 @@ async function parseRequest(c: Context<AppEnv>): Promise<ParsedRequest> {
     return {
       action: fields.action as ParsedRequest['action'],
       url: fields.url,
-      properties: {},
+      properties: Object.create(null),
       files,
       accessToken: fields.access_token,
     };
@@ -206,13 +270,10 @@ function typeForCreate(
   return title ? 'note' : 'update';
 }
 
-/** Upload the files of a multipart create and add them to the `photo` property. */
-async function addUploadedFiles(env: Env, req: ParsedRequest) {
-  for (let [name, files] of Object.entries(req.files)) {
-    for (let file of files) {
-      let url = await storeMedia(env, file);
-      (req.properties[name === 'file' ? 'photo' : name] ??= []).push(url);
-    }
+/** Upload the photos of a multipart create and add their URLs to the `photo` property. */
+async function addUploadedPhotos(env: Env, req: ParsedRequest) {
+  for (let file of req.files.photo ?? []) {
+    (req.properties.photo ??= []).push(await storeMedia(env, file));
   }
 }
 
@@ -264,21 +325,41 @@ interface NewContent {
  * append must have the same status as the update, so that draft text never appears in a
  * published update and the reverse.
  */
+/**
+ * Whether a create may go into the daily update `existing`. An append must have the same status,
+ * so that draft text never appears in a published update and the reverse. A deleted update is
+ * not overwritten: undelete it first.
+ */
+function checkUpdateDay(existing: Entry | null, status: Entry['status']) {
+  if (!existing) {
+    return;
+  }
+  if (existing.status === 'deleted') {
+    throw new RequestError(
+      400,
+      'invalid_request',
+      'The update for this day was deleted. Undelete it first.'
+    );
+  }
+  if (existing.status !== status) {
+    throw new RequestError(
+      400,
+      'invalid_request',
+      existing.status === 'draft'
+        ? 'The update for this day is a draft. Post this as a draft, or publish the update first.'
+        : 'The update for this day is published. Post this without post-status=draft.'
+    );
+  }
+}
+
+/** Create the daily update for a date, or append to it when it exists. One update per day. */
 async function createOrAppendUpdate(env: Env, update: NewContent) {
   for (let attempt = 1; ; attempt++) {
     try {
       let existing = await getEntry(env.DB, 'update', update.publishedAt);
+      checkUpdateDay(existing, update.status);
 
-      if (existing && existing.status !== 'deleted') {
-        if (existing.status !== update.status) {
-          throw new RequestError(
-            400,
-            'invalid_request',
-            existing.status === 'draft'
-              ? 'The update for this day is a draft. Post this as a draft, or publish the update first.'
-              : 'The update for this day is published. Post this without post-status=draft.'
-          );
-        }
+      if (existing) {
         existing.bodyMd = joinBody(existing.bodyMd, update.body);
         existing.tags = [...new Set([...existing.tags, ...update.tags])];
         existing.updatedAt = localDate(env.SITE_TIME_ZONE);
@@ -293,21 +374,6 @@ async function createOrAppendUpdate(env: Env, update: NewContent) {
           'An update needs content'
         );
       }
-
-      let meta = update.summary ? { summary: update.summary } : {};
-      if (existing) {
-        // The update for this day was deleted earlier; start it again.
-        Object.assign(existing, {
-          bodyMd: update.body,
-          status: update.status,
-          tags: update.tags,
-          updatedAt: update.publishedAt,
-          meta,
-        });
-        await saveEntry(env.DB, existing);
-        return existing;
-      }
-
       return await insertEntry(env.DB, {
         type: 'update',
         slug: update.publishedAt,
@@ -316,7 +382,7 @@ async function createOrAppendUpdate(env: Env, update: NewContent) {
         status: update.status,
         publishedAt: update.publishedAt,
         tags: update.tags,
-        meta,
+        meta: update.summary ? { summary: update.summary } : {},
       });
     } catch (e) {
       // Another write changed or created the update meanwhile: read it again and retry.
@@ -372,21 +438,30 @@ async function create(
   // A token with only the draft scope may create drafts.
   requireScope(token, 'create', 'draft');
   let env = c.env;
-  if (Object.keys(req.files).length) {
-    requireScope(token, 'media', 'create');
-    await addUploadedFiles(env, req);
-  }
-
   let props = req.properties;
   let title = first(props, 'name')?.trim() || undefined;
   let type = typeForCreate(props, title);
+  let publishedAt = siteDate(env, first(props, 'published'));
+  let status: Entry['status'] =
+    first(props, 'post-status') === 'draft' || !token.scopes.has('create')
+      ? 'draft'
+      : 'published';
+
+  // Check everything that can reject the post before storing any file.
+  let photos = req.files.photo ?? [];
+  if (photos.length) {
+    requireScope(token, 'media', 'create');
+    photos.forEach(checkMedia);
+  }
+  if (type === 'update') {
+    checkUpdateDay(await getEntry(env.DB, 'update', publishedAt), status);
+  }
+  await addUploadedPhotos(env, req);
+
   let content: NewContent = {
-    publishedAt: siteDate(env, first(props, 'published')),
+    publishedAt,
     body: joinBody(first(props, 'content'), ...photoMarkdown(props)),
-    status:
-      first(props, 'post-status') === 'draft' || !token.scopes.has('create')
-        ? 'draft'
-        : 'published',
+    status,
     tags: strings(props, 'category'),
     summary: first(props, 'summary'),
   };
@@ -518,23 +593,36 @@ async function handleAction(
   token: TokenInfo,
   req: ParsedRequest
 ) {
+  // Check the scope before the lookup, so that a token cannot learn which posts exist.
+  const ACTION_SCOPES: Record<string, string> = {
+    update: 'update',
+    delete: 'delete',
+    undelete: 'undelete',
+  };
+  let scope = ACTION_SCOPES[req.action];
+  if (!scope) {
+    throw new RequestError(
+      400,
+      'invalid_request',
+      `Unknown action "${req.action}"`
+    );
+  }
+  requireScope(token, scope);
+
   let entry = await findEntry(c.env, req.url);
 
   if (req.action === 'update') {
-    requireScope(token, 'update');
     if (entry.status === 'deleted') {
       throw new RequestError(410, 'gone', 'The post was deleted');
     }
     applyUpdate(c.env, entry, req);
   } else if (req.action === 'delete') {
-    requireScope(token, 'delete');
     if (entry.status !== 'deleted') {
       // Remember whether it was a draft, so that undelete restores it as one.
       entry.meta = { ...entry.meta, statusBeforeDelete: entry.status };
       entry.status = 'deleted';
     }
   } else if (req.action === 'undelete') {
-    requireScope(token, 'undelete');
     if (entry.status === 'deleted') {
       let { statusBeforeDelete, ...meta } = entry.meta;
       entry.status = statusBeforeDelete === 'draft' ? 'draft' : 'published';

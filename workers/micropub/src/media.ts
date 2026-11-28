@@ -1,13 +1,13 @@
 // Store uploaded files in the R2 `images` bucket, served at MEDIA_URL (images.imfeld.dev).
 import { localDate } from './content.ts';
 
+// No SVG: an SVG opened directly could run script on images.imfeld.dev.
 const ALLOWED_TYPES = new Set([
   'image/png',
   'image/jpeg',
   'image/gif',
   'image/webp',
   'image/avif',
-  'image/svg+xml',
   'video/mp4',
   'video/quicktime',
 ]);
@@ -27,14 +27,19 @@ function safeName(name: string) {
   return cleaned || 'file';
 }
 
-/** Store a file and return its public URL. */
-export async function storeMedia(env: Env, file: File) {
+/** Throw a MediaError if a file cannot be stored. */
+export function checkMedia(file: File) {
   if (!ALLOWED_TYPES.has(file.type)) {
     throw new MediaError(`Unsupported file type: ${file.type || 'unknown'}`);
   }
   if (file.size > MAX_SIZE) {
     throw new MediaError(`File is larger than ${MAX_SIZE / 1024 / 1024} MB`);
   }
+}
+
+/** Store a file and return its public URL. */
+export async function storeMedia(env: Env, file: File) {
+  checkMedia(file);
 
   let [year, month] = localDate(env.SITE_TIME_ZONE).split('-');
   let id = crypto.randomUUID().slice(0, 8);

@@ -82,9 +82,17 @@ export async function verifyAccess(
     return { ok: false, reason: 'Malformed Cloudflare Access token' };
   }
 
-  let header = JSON.parse(new TextDecoder().decode(decodeBase64url(parts[0])));
-  let payload = JSON.parse(new TextDecoder().decode(decodeBase64url(parts[1])));
-  if (header.alg !== 'RS256') {
+  let header;
+  let payload;
+  let signature;
+  try {
+    header = JSON.parse(new TextDecoder().decode(decodeBase64url(parts[0])));
+    payload = JSON.parse(new TextDecoder().decode(decodeBase64url(parts[1])));
+    signature = decodeBase64url(parts[2]);
+  } catch {
+    return { ok: false, reason: 'Malformed Cloudflare Access token' };
+  }
+  if (header?.alg !== 'RS256') {
     return { ok: false, reason: 'Unexpected token algorithm' };
   }
 
@@ -98,7 +106,7 @@ export async function verifyAccess(
   let valid = await crypto.subtle.verify(
     'RSASSA-PKCS1-v1_5',
     key,
-    decodeBase64url(parts[2]),
+    signature,
     new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
   );
   if (!valid) {

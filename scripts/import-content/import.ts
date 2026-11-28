@@ -253,6 +253,9 @@ function readEntries() {
   return entries;
 }
 
+/** Entries that the import did not write because Micropub has edited them. */
+let skipped: Entry[] = [];
+
 async function write(entries: Entry[]) {
   let configPath = remote
     ? path.join(root, 'scripts/import-content/wrangler.remote.jsonc')
@@ -274,8 +277,9 @@ async function write(entries: Entry[]) {
         tags = excluded.tags,
         meta = excluded.meta,
         source = excluded.source,
-        revision = content.revision + 1,
         modified_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      -- Micropub increases the revision on every save. Never overwrite those edits.
+      WHERE content.revision = 0
     `);
 
     // D1 runs a batch as one transaction. Small batches keep each request well under its limits.
@@ -299,7 +303,12 @@ async function write(entries: Entry[]) {
             e.source
           )
         );
-      await proxy.env.DB.batch(batch);
+      let results = await proxy.env.DB.batch(batch);
+      results.forEach((result, j) => {
+        if (result.meta.changes === 0) {
+          skipped.push(entries[i + j]);
+        }
+      });
     }
 
     let counts = await proxy.env.DB.prepare(
@@ -329,6 +338,17 @@ function writeReport(entries: Entry[], dbCounts: unknown[] | null) {
     lines.push(
       `- Rows in the database after the import: ${JSON.stringify(dbCounts)}`
     );
+  }
+
+  if (skipped.length) {
+    lines.push(
+      '',
+      `## Not imported: edited through Micropub (${skipped.length})`,
+      ''
+    );
+    for (let e of skipped) {
+      lines.push(`- \`${e.file}\` → ${urlFor(e.type, e.slug)}`);
+    }
   }
 
   let withWarnings = entries.filter((e) => e.warnings.length);
@@ -364,5 +384,5 @@ writeReport(entries, dbCounts);
 
 let warningCount = entries.filter((e) => e.warnings.length).length;
 console.log(
-  `${dryRun ? 'Checked' : 'Imported'} ${entries.length} entries; ${warningCount} with warnings. Report: ${reportPath}`
+  `${dryRun ? 'Checked' : 'Imported'} ${entries.length - skipped.length} entries; ${warningCount} with warnings; ${skipped.length} skipped because Micropub edited them. Report: ${reportPath}`
 );
