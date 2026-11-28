@@ -1,9 +1,12 @@
 <script lang="ts">
   import { fetcher as createFetcher } from 'swr-xstate';
   import type { FetchResult } from 'swr-xstate';
-  import Switch from '$lib/components/Switch.svelte';
+  import Switch from '#lib/components/Switch.svelte';
 
-  let fetcherState = { context: {}, toStrings: () => '' };
+  let fetcherState: { context: Record<string, any>; toStrings: () => string } = $state({
+    context: {},
+    toStrings: () => '',
+  });
 
   let fetcher = createFetcher<string>({
     name: 'test-fetcher',
@@ -21,9 +24,9 @@
     initialPermitted: true,
   });
 
-  let fetchSuccess = true;
+  let fetchSuccess = $state(true);
   let counter = 0;
-  let fetchDelay = 2500;
+  let fetchDelay = $state(2500);
   function fetchFunc(): Promise<string> {
     return new Promise((resolve, reject) => {
       if (fetchSuccess) {
@@ -36,10 +39,10 @@
     });
   }
 
-  let imageSrc;
-  let receivedStale: boolean;
-  let errorText;
-  let latestTimestamp = 0;
+  let imageSrc: string | undefined = $state();
+  let receivedStale = $state(false);
+  let errorText = $state();
+  let latestTimestamp = $state(0);
   function receiveFunc({ data, error, stale, timestamp }: FetchResult<string>) {
     console.log({ data, error, stale, timestamp });
     latestTimestamp = timestamp;
@@ -52,13 +55,17 @@
     }
   }
 
-  let enabled = true;
-  let permitted = true;
+  let enabled = $state(true);
+  let permitted = $state(true);
 
-  $: fetcher.setEnabled(enabled);
-  $: fetcher.setPermitted(permitted);
+  $effect(() => {
+    fetcher.setEnabled(enabled);
+  });
+  $effect(() => {
+    fetcher.setPermitted(permitted);
+  });
 
-  function debugFunc(msg) {
+  function debugFunc(msg: any) {
     // console.dir(msg);
     fetcherState = msg.state;
     // msg.state.toStrings;
@@ -101,7 +108,7 @@
           text-gray-700 transition duration-150
           ease-in-out hover:text-gray-500 focus:border-blue-300 focus:outline-none focus:ring-2
           focus:ring-blue-500 focus:ring-offset-2 active:bg-gray-50 active:text-gray-800"
-          on:click={() => fetcher.refresh()}>
+          onclick={() => fetcher.refresh()}>
           Force Refresh
         </button>
       </span>

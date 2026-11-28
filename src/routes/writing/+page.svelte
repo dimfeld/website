@@ -1,15 +1,20 @@
 <script lang="ts">
+  import PageTitle from '#lib/PageTitle.svelte';
   import type { PageData } from './$types';
   import PostList from '../_PostList.svelte';
-  import { getContext } from 'svelte';
-  import Sidebar from '$lib/search/Sidebar.svelte';
-  import { createSearchContext } from '$lib/search';
+  import Sidebar from '#lib/search/Sidebar.svelte';
+  import { createSearchContext } from '#lib/search/index.js';
 
-  export let data: PageData;
+  interface Props {
+    data: PageData;
+  }
+
+  let { data }: Props = $props();
 
   const { activePosts } = createSearchContext(data.posts, data.tags);
-  getContext('title').set('Writing');
 </script>
+
+<PageTitle title="Writing" />
 
 <svelte:head>
   <meta name="Description" content="Writing by Daniel Imfeld" />

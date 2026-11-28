@@ -1,4 +1,4 @@
-import { journalSources, readAllSources } from '$lib/readPosts';
+import { journalSources, readAllSources } from '#lib/readPosts.js';
 import sorter from 'sorters';
 import type { PageServerLoad } from './$types';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import NewsletterSignup from './components/NewsletterSignup.svelte';
-  import * as contact from '$lib/contact';
+  import * as contact from '#lib/contact.js';
 </script>
 
 <hr />

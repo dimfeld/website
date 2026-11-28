@@ -2,7 +2,11 @@
   import sorter from 'sorters';
   import type { YearlyCounts } from './+layout.server.js';
 
-  export let counts: YearlyCounts;
+  interface Props {
+    counts: YearlyCounts;
+  }
+
+  let { counts }: Props = $props();
 
   const monthNames = [
     'January',
@@ -19,10 +23,10 @@
     'December',
   ];
 
-  $: yearSections = Object.entries(counts)
+  let yearSections = $derived(Object.entries(counts)
     .map(([year, monthCounts]) => {
       let months = Object.entries(monthCounts)
-        .sort(sorter({ value: (d) => d[0], descending: true }))
+        .sort(sorter({ value: (d: [string, number]) => d[0], descending: true }))
         .map(([month, count]) => {
           return {
             month,
@@ -36,7 +40,7 @@
         months,
       };
     })
-    .sort(sorter({ value: 'year', descending: true }));
+    .sort(sorter({ value: 'year', descending: true })));
 </script>
 
 <nav class="p-4">

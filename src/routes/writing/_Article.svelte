@@ -1,49 +1,58 @@
 <script>
-  export let title;
-  export let date = undefined;
-  export let updated = undefined;
-  export let confidence = undefined;
-  export let source = undefined;
-  export let type;
-  export let content;
-  export let showFooter = true;
-  export let titleElement = 'h1';
+  import ArticleFooter from '#lib/ArticleFooter.svelte';
+  import { tick } from 'svelte';
+  import PageTitle from '#lib/PageTitle.svelte';
+  import instantiateComponents from '../../dynamicComponents.js';
+  /**
+   * @typedef {Object} Props
+   * @property {any} title
+   * @property {any} [date]
+   * @property {any} [updated]
+   * @property {any} [confidence]
+   * @property {any} [source]
+   * @property {any} type
+   * @property {any} content
+   * @property {boolean} [showFooter]
+   * @property {string} [titleElement]
+   */
 
-  import ArticleFooter from '$lib/ArticleFooter.svelte';
-  import { tick, getContext, onMount } from 'svelte';
-  import instantiateComponents from '../../dynamicComponents';
-  let titleStore = getContext('title');
-  $titleStore = title;
+  /** @type {Props} */
+  let {
+    title,
+    date = undefined,
+    updated = undefined,
+    confidence = undefined,
+    source = undefined,
+    type,
+    content,
+    showFooter = true,
+    titleElement = 'h1'
+  } = $props();
+  $effect(() => {
+    // Read `content` so that the dynamic components are mounted again when it changes.
+    content;
 
-  let destroyComponents;
-  let mounted = false;
-  onMount(() => {
-    mounted = true;
-    remountDynamicComponents();
-    return unmountDynamicComponents;
+    let cancelled = false;
+    let destroy;
+    // Wait for the DOM to update with the new content.
+    tick()
+      .then(() => instantiateComponents())
+      .then((d) => {
+        if (cancelled) {
+          d();
+        } else {
+          destroy = d;
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      destroy?.();
+    };
   });
-
-  function unmountDynamicComponents() {
-    if (destroyComponents) {
-      let d = destroyComponents;
-      destroyComponents = null;
-      return d.then((f) => f());
-    }
-  }
-
-  async function remountDynamicComponents() {
-    if (!mounted) {
-      return;
-    }
-
-    await unmountDynamicComponents();
-    // Wait for DOM to update with new content
-    await tick();
-    destroyComponents = instantiateComponents();
-  }
-
-  $: content, remountDynamicComponents();
 </script>
+
+<PageTitle {title} />
 
 <article
   class:pkm-page={source === 'pkm'}

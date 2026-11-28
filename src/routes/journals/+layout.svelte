@@ -2,12 +2,17 @@
   import type { LayoutData } from './$types';
   import JournalNav from './JournalNav.svelte';
 
-  export let data: LayoutData;
+  interface Props {
+    data: LayoutData;
+    children?: import('svelte').Snippet;
+  }
+
+  let { data, children }: Props = $props();
 </script>
 
 <div class="flex flex-col-reverse px-2 sm:flex-row sm:justify-center sm:gap-4">
   <JournalNav counts={data.counts} />
   <main>
-    <slot />
+    {@render children?.()}
   </main>
 </div>

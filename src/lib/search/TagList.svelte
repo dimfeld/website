@@ -1,17 +1,19 @@
 <script lang="ts">
-  import type { PostInfo } from '$lib/readPosts';
-  import { searchContext } from '$lib/search';
-  import { createEventDispatcher } from 'svelte';
+  import type { PostInfo } from '#lib/readPosts.js';
+  import { searchContext } from '#lib/search/index.js';
 
-  export let currentPost: PostInfo | null = null;
-  export let postType: string;
-  export let baseUrl: string;
+  interface Props {
+    currentPost?: PostInfo | null;
+    postType: string;
+    baseUrl: string;
+    onchange?: (tag: string) => void;
+  }
 
-  const dispatch = createEventDispatcher();
+  let { currentPost = null, postType, baseUrl, onchange }: Props = $props();
 
   const { search, activeTag, postLookup, tagList } = searchContext();
 
-  $: tagElements = tagList.map((t) => {
+  let tagElements = $derived(tagList.map((t) => {
     let count = t.posts.length;
     if ($search) {
       let searchValue = $search.toLowerCase();
@@ -34,7 +36,7 @@
       selected,
       count,
     };
-  });
+  }));
 
   const selectedDivClasses =
     'group flex items-center px-3 py-2 text-sm leading-5 font-medium text-gray-900 sm:rounded-md bg-gray-200 hover:text-gray-900 focus:outline-none focus:bg-gray-300 transition ease-in-out duration-150 hover:no-underline';
@@ -50,7 +52,7 @@
 <nav class="flex flex-col">
   <a
     href={baseUrl}
-    on:click={() => dispatch('change', '')}
+    onclick={() => onchange?.('')}
     class={!$activeTag && !currentPost
       ? selectedDivClasses
       : unselectedDivClasses}>
@@ -60,7 +62,7 @@
     <a
       href="{baseUrl}?tag={tag.id}"
       aria-roledescription="{postType}s tagged {tag.id}"
-      on:click={() => dispatch('change', tag.id)}
+      onclick={() => onchange?.(tag.id)}
       class="mt-1 {tag.selected ? selectedDivClasses : unselectedDivClasses}">
       <span class="truncate group-hover:underline">{tag.label}</span>
       {#if tag.count}

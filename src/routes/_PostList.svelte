@@ -1,12 +1,16 @@
 <script lang="ts">
-  import { cardImageUrl } from '../postMeta';
-  import { formatTag } from '$lib/tags';
+  import { cardImageUrl } from '../postMeta.js';
+  import { formatTag } from '#lib/tags.js';
   import { flip } from 'svelte/animate';
-  import type { PostInfo } from '$lib/readPosts';
+  import type { PostInfo } from '#lib/readPosts.js';
 
-  export let posts: PostInfo[];
-  export let base: string;
-  export let useUpdatedDate = false;
+  interface Props {
+    posts: PostInfo[];
+    base: string;
+    useUpdatedDate?: boolean;
+  }
+
+  let { posts, base, useUpdatedDate = false }: Props = $props();
 
   function tagLabels(tags: string[] | undefined) {
     return (tags || []).map((t) => formatTag(t)).join(', ');
@@ -14,10 +18,7 @@
 
   function backgroundImage(post: PostInfo) {
     if (post.cardImage) {
-      let image = `background-color:white;background-image:url(${cardImageUrl(
-        post,
-        false
-      )});`;
+      let image = `background-color:white;background-image:url(${cardImageUrl(post)});`;
 
       let vars = post.cardImageFilter
         ? `--post-bg-filter:${post.cardImageFilter};`
@@ -37,7 +38,7 @@
       class="flex flex-1 flex-col border-b border-teal-100
       p-2 md:rounded-sm md:border md:border-teal-100 md:shadow-md">
       {#if post.cardImage}
-        <div class="post-bg" style={backgroundImage(post)} />
+        <div class="post-bg" style={backgroundImage(post)}></div>
       {/if}
       <a
         data-sveltekit-preload-data

@@ -1,22 +1,28 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import type { PageData } from './$types';
   import Article from '../_Article.svelte';
 
-  export let data: PageData;
-
-  $: post = data.post;
-
-  let imageUrl: string;
-  $: {
-    let { cardImage } = post;
-    if (cardImage && !cardImage.startsWith('http')) {
-      imageUrl = `${process.env.SITE_DOMAIN}/images/${cardImage}`;
-    } else {
-      imageUrl = `${process.env.SITE_DOMAIN}/writing/${post.id}.og-image.png`;
-    }
+  interface Props {
+    data: PageData;
   }
 
-  $: cardType = post.cardType || 'summary_large_image';
+  let { data }: Props = $props();
+
+  let post = $derived(data.post);
+
+  let imageUrl = $derived.by(() => {
+    let { cardImage } = post;
+    if (cardImage?.startsWith('http')) {
+      return cardImage;
+    } else if (cardImage) {
+      return `${page.url.origin}/images/${cardImage}`;
+    } else {
+      return `${page.url.origin}/writing/${post.id}.og-image.png`;
+    }
+  });
+
+  let cardType = $derived(post.cardType || 'summary_large_image');
 </script>
 
 <svelte:head>

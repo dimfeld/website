@@ -1,29 +1,35 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import TagList from './TagList.svelte';
   import Popup from '../Popup.svelte';
   import SearchResultsPopup from './SearchResultsPopup.svelte';
-  import { browser } from '$app/environment';
   import { orderBy } from 'lodash-es';
-  import type { PostInfo } from '$lib/readPosts';
+  import type { PostInfo } from '#lib/readPosts.js';
   import { beforeNavigate } from '$app/navigation';
   import { filterText, searchContext } from './index.js';
 
-  export let rss: { url: string; title: string };
-  export let postType: string;
-  export let baseUrl: string;
+  interface Props {
+    rss: { url: string; title: string };
+    postType: string;
+    baseUrl: string;
+  }
+
+  let { rss, postType, baseUrl }: Props = $props();
 
   const { activeTag, postList, postLookup, search } = searchContext();
 
-  $: baseCompare = baseUrl + '/';
-  $: currentPostId = $page.url.pathname.slice(baseCompare.length);
-  $: currentPost = postLookup.get(currentPostId);
+  let baseCompare = $derived(baseUrl + '/');
+  let currentPostId = $derived(page.url.pathname.slice(baseCompare.length));
+  let currentPost = $derived(postLookup.get(currentPostId));
 
-  $: $activeTag = browser ? $page.url.searchParams.get('tag') || '' : '';
+  // Effects only run in the browser. Prerendered pages cannot read the query string.
+  $effect(() => {
+    $activeTag = page.url.searchParams.get('tag') || '';
+  });
 
   const FILTER_TAGS = 'tags';
   const FILTER_SEARCH = 'search';
-  let activeFilterBox: 'tags' | 'search' | null = null;
+  let activeFilterBox: 'tags' | 'search' | null = $state(null);
 
   function toggleMobileTagList() {
     if (activeFilterBox === FILTER_TAGS) {
@@ -33,13 +39,13 @@
     }
   }
 
-  let searchValue = $search;
-  $: {
+  let searchValue = $state($search);
+  $effect(() => {
     $search = (searchValue || '').trim();
     if ($search) {
       activeFilterBox = FILTER_SEARCH;
     }
-  }
+  });
 
   function handleSearchBoxFocus() {
     activeFilterBox = FILTER_SEARCH;
@@ -57,28 +63,23 @@
     }
   }
 
-  let searchPopupPosts: PostInfo[] | null = [];
-  $: {
-    if ($search) {
-      searchPopupPosts = orderBy(filterText(postList, $search), 'title');
-    } else {
-      searchPopupPosts = null;
-    }
-  }
+  let searchPopupPosts: PostInfo[] | null = $derived(
+    $search ? orderBy(filterText(postList, $search), 'title') : null
+  );
 
   beforeNavigate(() => {
     activeFilterBox = null;
   });
 
-  $: searchPopupVisible = Boolean(
+  let searchPopupVisible = $derived(Boolean(
     activeFilterBox === FILTER_SEARCH &&
-      $page.params.path &&
+      page.params.path &&
       searchPopupPosts?.length
-  );
+  ));
 
-  let mobileTagsButton;
-  let mobileSearchBox;
-  let largeSearchBox;
+  let mobileTagsButton = $state();
+  let mobileSearchBox = $state();
+  let largeSearchBox = $state();
 </script>
 
 <!-- Small Screen filters -->
@@ -89,7 +90,7 @@
       <div class="relative rounded-md shadow-sm">
         <input
           id="mobile-search"
-          on:focus={handleSearchBoxFocus}
+          onfocus={handleSearchBoxFocus}
           bind:value={searchValue}
           bind:this={mobileSearchBox}
           type="search"
@@ -100,7 +101,7 @@
 
     <button
       bind:this={mobileTagsButton}
-      on:click={toggleMobileTagList}
+      onclick={toggleMobileTagList}
       class="ml-2 inline-flex flex-shrink justify-center
         rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium
         leading-5 text-gray-700 shadow-sm transition
@@ -123,24 +124,23 @@
   </div>
   <Popup
     visible={activeFilterBox === FILTER_TAGS}
-    on:close={closeTagsPopup}
+    onclose={closeTagsPopup}
     triggerElement={mobileTagsButton}
     containerClass="w-full px-2"
     class="overflow-y-auto"
     style="max-height:60vh">
-    <TagList {baseUrl} {postType} {currentPost} on:change={closeTagsPopup} />
+    <TagList {baseUrl} {postType} {currentPost} onchange={closeTagsPopup} />
   </Popup>
 
   <Popup
     visible={searchPopupVisible}
     triggerElement={mobileSearchBox}
-    on:close={closeSearchPopup}
-    on:click={closeSearchPopup}
+    onclose={closeSearchPopup}
     containerClass="w-full px-2"
     style="max-height:60vh"
     class="overflow-y-auto">
     <SearchResultsPopup
-      on:click={closeSearchPopup}
+      onclick={closeSearchPopup}
       {baseUrl}
       posts={searchPopupPosts} />
   </Popup>
@@ -153,7 +153,7 @@
     <input
       id="large-search"
       bind:value={searchValue}
-      on:focus={handleSearchBoxFocus}
+      onfocus={handleSearchBoxFocus}
       type="search"
       class="form-input block w-full sm:text-sm sm:leading-5"
       placeholder="Search..." />
@@ -161,13 +161,12 @@
     <Popup
       visible={searchPopupVisible}
       triggerElement={largeSearchBox}
-      on:close={closeSearchPopup}
-      on:click={closeSearchPopup}
+      onclose={closeSearchPopup}
       style="max-height:75vh;width:400px"
       containerClass="top-0 left-48 ml-2"
       class="overflow-y-auto">
       <SearchResultsPopup
-        on:click={closeSearchPopup}
+        onclick={closeSearchPopup}
         {baseUrl}
         posts={searchPopupPosts} />
     </Popup>

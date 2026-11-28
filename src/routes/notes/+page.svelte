@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { searchContext } from '$lib/search';
-  import { getContext } from 'svelte';
+  import PageTitle from '#lib/PageTitle.svelte';
+  import { searchContext } from '#lib/search/index.js';
   import PostList from '../_PostList.svelte';
 
   const { activePosts } = searchContext();
-  getContext('title').set('Notes');
 </script>
+
+<PageTitle title="Notes" />
 
 <svelte:head>
   <meta name="Description" content="Notes by Daniel Imfeld" />

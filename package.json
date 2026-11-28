@@ -6,19 +6,17 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "vite dev --host 0.0.0.0",
-    "build": "run-s build-repl build:svelte copy-files",
-    "build:svelte": "NODE_ENV=production vite build",
-    "copy-files": "zx ./copy_content_to_build_destination.mjs",
-    "preview": "NODE_ENV=production vite preview",
-    "start": "node build",
-    "check-types": "tsc",
-    "build-repl": "rollup -c rollup-repl-workers.js",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "vite build && wrangler deploy",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "cf-typegen": "wrangler types",
     "build-notes": "rimraf pkm-pages/* && export-logseq-notes"
   },
   "dependencies": {
     "@dimfeld/create-social-card-wasm": "^0.3.0",
     "@gerhobbelt/markdown-it-container": "^3.0.0-6",
-    "cheerio": "^1.0.0-rc.3",
+    "cheerio": "^1.2.0",
     "date-fns": "^2.14.0",
     "front-matter": "^3.1.0",
     "highlight.js": "^10.4.1",
@@ -46,13 +44,8 @@
     "@types/markdown-it": "^0.0.9",
     "@types/node": "^24.19.4",
     "@types/rss": "^0.0.28",
-    "@typescript-eslint/eslint-plugin": "^2.34.0",
-    "@typescript-eslint/parser": "^2.34.0",
     "autoprefixer": "^10.2.6",
     "cssnano": "^5.0.6",
-    "eslint": "^6.8.0",
-    "eslint-config-prettier": "^6.10.0",
-    "eslint-plugin-import": "^2.20.1",
     "npm-run-all": "^4.1.5",
     "postcss": "^8.4.14",
     "postcss-cli": "^8.3.1",
@@ -69,5 +62,11 @@
     "typescript": "^6.0.3",
     "vite": "^8.4.0",
     "wrangler": "^4.169.0"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "engines": {
+    "node": ">=22.17"
   }
 }

@@ -1,4 +1,4 @@
-import type { PostInfo } from '$lib/readPosts';
+import type { PostInfo } from '#lib/readPosts.js';
 
 export const statuses = [
   {
@@ -18,7 +18,7 @@ export const statuses = [
   },
 ];
 
-export function cardImageUrl(post: PostInfo, absolute: boolean) {
+export function cardImageUrl(post: PostInfo) {
   let imageUrl = post.cardImage;
   if (!imageUrl) {
     return;
@@ -26,9 +26,6 @@ export function cardImageUrl(post: PostInfo, absolute: boolean) {
 
   if (!imageUrl.startsWith('http')) {
     imageUrl = '/images/' + imageUrl;
-    if (absolute) {
-      imageUrl = process.env.SITE_DOMAIN + imageUrl;
-    }
   }
 
   return imageUrl;

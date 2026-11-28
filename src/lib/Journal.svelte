@@ -2,13 +2,23 @@
   import { journalLink } from './transforms.js';
   import ArticleFooter from './ArticleFooter.svelte';
 
-  export let id: string;
-  export let title: string;
-  export let content: string;
-  export let titleElement = 'h2';
-  export let showFooter = false;
+  interface Props {
+    id: string;
+    title: string;
+    content: string;
+    titleElement?: string;
+    showFooter?: boolean;
+  }
 
-  $: link = journalLink(id);
+  let {
+    id,
+    title,
+    content,
+    titleElement = 'h2',
+    showFooter = false
+  }: Props = $props();
+
+  let link = $derived(journalLink(id));
 </script>
 
 <div class="mb-12 px-4 font-serif sm:px-0">
