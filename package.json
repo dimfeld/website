@@ -71,5 +71,6 @@
   },
   "engines": {
     "node": ">=22.17"
-  }
+  },
+  "packageManager": "pnpm@12.16.1"
 }
