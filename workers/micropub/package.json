@@ -1,0 +1,19 @@
+{
+  "name": "@dimfeld/website-micropub",
+  "description": "Micropub and IndieAuth endpoints for imfeld.dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev -c wrangler.jsonc",
+    "deploy": "wrangler deploy -c wrangler.jsonc",
+    "check": "tsc --noEmit",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "wrangler": "^4.169.0"
+  }
+}

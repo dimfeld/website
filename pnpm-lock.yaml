@@ -331,6 +331,19 @@ importers:
         specifier: ^4.169.0
         version: 4.169.0(@types/node@24.19.4)
 
+  workers/micropub:
+    dependencies:
+      hono:
+        specifier: ^4.13.23
+        version: 4.13.23
+    devDependencies:
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      wrangler:
+        specifier: ^4.169.0
+        version: 4.169.0(@types/node@24.19.4)
+
 packages:
 
   '@babel/code-frame@7.14.5':
@@ -1855,6 +1868,10 @@ packages:
 
   highlightjs-svelte@1.0.6:
     resolution: {integrity: sha512-aXuBPz8df3sOXg90q8rRcBLyxIR8ozPU39a6tJ2rpJUjjd9brRIr55aC0IccW4gsPhQxZ+B3rFugdXsg9/ckDw==}
+
+  hono@4.13.23:
+    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+    engines: {node: '>=16.9.0'}
 
   hosted-git-info@2.8.9:
     resolution: {integrity: sha512-mxIDAb9Lsm6DoOJ7xH+5+X4y1LU/4Hi50L9C5sIswK3JzULS4bwk1FvjdBgvYR4bzT4tuUQiC15FE2f5HbLvYw==}
@@ -4346,6 +4363,8 @@ snapshots:
   highlight.js@10.4.1: {}
 
   highlightjs-svelte@1.0.6: {}
+
+  hono@4.13.23: {}
 
   hosted-git-info@2.8.9: {}
 

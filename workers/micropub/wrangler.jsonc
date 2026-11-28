@@ -1,0 +1,37 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "website-micropub",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+  },
+  // Micropub, media and IndieAuth endpoints. The site's home page links to them.
+  "routes": [{ "pattern": "micropub.imfeld.dev", "custom_domain": true }],
+  // No previews: a preview would write to the production database.
+  "preview_urls": false,
+  "vars": {
+    "SITE_URL": "https://imfeld.dev",
+    "ISSUER_URL": "https://micropub.imfeld.dev",
+    "MEDIA_URL": "https://images.imfeld.dev",
+    // "Today" for daily updates.
+    "SITE_TIME_ZONE": "Pacific/Honolulu",
+    // Cloudflare Access protects /auth/consent. Both values are on the Access application.
+    // Until they are set, the consent page refuses every request.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+  },
+  // Secrets (wrangler secret put): PURGE_SECRET, shared with the site Worker.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "website",
+      "database_id": "584ac3a0-6f0e-47c3-a9b2-71c62fbff33f",
+      "migrations_dir": "../../migrations",
+    },
+  ],
+  "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "images" }],
+  // The site Worker purges its own cache when content changes.
+  "services": [{ "binding": "SITE", "service": "website" }],
+}

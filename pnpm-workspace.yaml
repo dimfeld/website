@@ -1,3 +1,5 @@
+packages:
+  - 'workers/*'
 allowBuilds:
   '@sveltejs/kit': false
   esbuild: true
