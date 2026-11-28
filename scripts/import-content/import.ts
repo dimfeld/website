@@ -99,25 +99,38 @@ function words(html: string) {
     .filter(Boolean);
 }
 
-/** The share of the old page's words, counted with repeats, that the new page still has. */
-function textMatch(oldHtml: string, newHtml: string) {
-  let oldWords = words(oldHtml);
-  if (!oldWords.length) {
+/** The share of the words in `a`, counted with repeats, that are also in `b`. */
+function wordsFound(a: string[], b: string[]) {
+  if (!a.length) {
     return 1;
   }
   let counts = new Map<string, number>();
-  for (let w of words(newHtml)) {
+  for (let w of b) {
     counts.set(w, (counts.get(w) ?? 0) + 1);
   }
   let found = 0;
-  for (let w of oldWords) {
+  for (let w of a) {
     let n = counts.get(w) ?? 0;
     if (n > 0) {
       found += 1;
       counts.set(w, n - 1);
     }
   }
-  return found / oldWords.length;
+  return found / a.length;
+}
+
+/**
+ * How closely the words of the new HTML match the old HTML, checked in both directions: words
+ * lost in conversion, and words that appear only in the new HTML (such as markup that became
+ * visible text). 1 is an exact match.
+ */
+function textMatch(oldHtml: string, newHtml: string) {
+  let oldWords = words(oldHtml);
+  let newWords = words(newHtml);
+  return Math.min(
+    wordsFound(oldWords, newWords),
+    wordsFound(newWords, oldWords)
+  );
 }
 
 function listFiles(source: Source) {
@@ -215,7 +228,7 @@ function readEntries() {
         entry.textMatch = textMatch(oldHtml, bodyHtml);
         if (entry.textMatch < 0.98) {
           warnings.push(
-            `Only ${(entry.textMatch * 100).toFixed(1)}% of the old text is in the new HTML`
+            `The old and new text match only ${(entry.textMatch * 100).toFixed(1)}%`
           );
         }
       }

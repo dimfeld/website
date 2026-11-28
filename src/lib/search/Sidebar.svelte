@@ -4,7 +4,7 @@
   import Popup from '../Popup.svelte';
   import SearchResultsPopup from './SearchResultsPopup.svelte';
   import { orderBy } from 'lodash-es';
-  import type { PostInfo } from '#lib/readPosts.js';
+  import type { PostInfo } from '#lib/content-types.js';
   import { beforeNavigate } from '$app/navigation';
   import { filterText, searchContext } from './index.js';
 

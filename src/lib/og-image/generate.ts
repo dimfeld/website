@@ -5,7 +5,7 @@ import wasmModule from '@dimfeld/create-social-card-wasm/create_social_card_wasm
 import { read } from '$app/server';
 import { dev } from '$app/env';
 import { env, waitUntil } from 'cloudflare:workers';
-import type { Post } from '../readPosts.js';
+import type { Post } from '#lib/content-types.js';
 import bgImageUrl from './card-bg.png?no-inline';
 import inconsolataMediumUrl from './Inconsolata-Medium.ttf?no-inline';
 import inconsolataSemiBoldUrl from './Inconsolata-SemiBold.ttf?no-inline';

@@ -1,5 +1,12 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
+import { waitUntil } from 'cloudflare:workers';
+import { contentVersion } from '#lib/server/content.js';
+
+/** How long browsers keep a page. Short, so that new content shows up soon. */
+const BROWSER_MAX_AGE = 60;
+/** How long the edge cache keeps a page. Any content change makes it stale sooner. */
+const EDGE_MAX_AGE = 7 * 24 * 60 * 60;
 
 /**
  * Proxy the Plausible analytics script and events through this site, so that ad blockers do
@@ -38,6 +45,60 @@ async function plausibleProxy(request: Request, pathname: string) {
   }
 }
 
+/** The edge cache for this data center. It is missing in some local setups. */
+function edgeCache(): Cache | undefined {
+  return typeof caches !== 'undefined'
+    ? (caches as CacheStorage & { default?: Cache }).default
+    : undefined;
+}
+
+/**
+ * Pages that render on request are cached at the edge. The cache key holds the content version
+ * from the database, so a change to any content makes every cached page stale without a purge.
+ */
+async function cachedResolve(
+  event: Parameters<Handle>[0]['event'],
+  resolve: Parameters<Handle>[0]['resolve']
+) {
+  let cache = dev ? undefined : edgeCache();
+  let { request, url } = event;
+  if (
+    !cache ||
+    request.method !== 'GET' ||
+    url.pathname.endsWith('.og-image.png')
+  ) {
+    return resolve(event);
+  }
+
+  let version = await contentVersion();
+  let cacheKey = new Request(
+    `${url.origin}/__page-cache/${encodeURIComponent(version)}${url.pathname}${url.search}`
+  );
+
+  let cached = await cache.match(cacheKey);
+  if (cached) {
+    let response = new Response(cached.body, cached);
+    response.headers.set('Cache-Control', `public, max-age=${BROWSER_MAX_AGE}`);
+    response.headers.set('X-Page-Cache', 'hit');
+    return response;
+  }
+
+  let response = await resolve(event);
+  if (response.status !== 200 || response.headers.has('Set-Cookie')) {
+    return response;
+  }
+
+  response = new Response(response.body, response);
+  response.headers.set('Cache-Control', `public, max-age=${BROWSER_MAX_AGE}`);
+  response.headers.set('X-Page-Cache', 'miss');
+
+  let toCache = response.clone();
+  toCache.headers.set('Cache-Control', `public, max-age=${EDGE_MAX_AGE}`);
+  waitUntil(cache.put(cacheKey, toCache));
+
+  return response;
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
   if (event.url.pathname.startsWith('/plas/')) {
     let response = await plausibleProxy(event.request, event.url.pathname);
@@ -46,5 +107,5 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
   }
 
-  return resolve(event);
+  return cachedResolve(event, resolve);
 };

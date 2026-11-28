@@ -130,10 +130,19 @@ export function logseqHtmlToMarkdown(
     },
   });
 
+  // A raw HTML block in Markdown ends at the first blank line, so kept HTML must not have one.
   td.addRule('keepHtml', {
-    filter: (node: any) =>
-      KEEP_AS_HTML.has(node.nodeName) || hasClass(node, 'code-and-image'),
-    replacement: (_content, node: any) => `\n\n${node.outerHTML}\n\n`,
+    filter: (node: any) => KEEP_AS_HTML.has(node.nodeName),
+    replacement: (_content, node: any) =>
+      `\n\n${node.outerHTML.replace(/\n\s*\n/g, '\n')}\n\n`,
+  });
+
+  // Code next to an image. The wrapper stays HTML; the blank lines around the children make
+  // them Markdown again, so the code becomes a normal fenced block.
+  td.addRule('codeAndImage', {
+    filter: (node) => hasClass(node, 'code-and-image'),
+    replacement: (content) =>
+      `\n\n<div class="code-and-image">\n\n${content.trim()}\n\n</div>\n\n`,
   });
 
   td.addRule('noteAside', {

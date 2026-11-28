@@ -2,7 +2,7 @@
   import { cardImageUrl } from '../postMeta.js';
   import { formatTag } from '#lib/tags.js';
   import { flip } from 'svelte/animate';
-  import type { PostInfo } from '#lib/readPosts.js';
+  import type { PostInfo } from '#lib/content-types.js';
 
   interface Props {
     posts: PostInfo[];

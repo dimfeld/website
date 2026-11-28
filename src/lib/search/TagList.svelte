@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { PostInfo } from '#lib/readPosts.js';
+  import type { PostInfo } from '#lib/content-types.js';
   import { searchContext } from '#lib/search/index.js';
 
   interface Props {
