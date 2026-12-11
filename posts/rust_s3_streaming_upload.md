@@ -29,7 +29,7 @@ Let’s look at some scenarios with a threshold size of 50MB. In all these cases
 - The total amount of data is 102MB, so we have two 50MB parts and one 2MB part. But parts must be at least 5 MB. Uh oh...
 
 ::: note
-A couple readers pointed out that the S3 multipart upload API does allow the *final* part to be less than 5 MB, and [Ian O'Connell](https://twitter.com/0x138) on Twitter was kind
+A couple readers pointed out that the S3 multipart upload API does allow the *final* part to be less than 5 MB, and [Ian O'Connell](https://x.com/0x138) on Twitter was kind
 enough to put together a working example of successfully uploading multipart objects with with a small final part. I suspect my initial attempt at writing this code had
 some other sort of bug that also disappeared when I refactored it to account for small part sizes.
 

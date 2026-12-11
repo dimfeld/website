@@ -150,7 +150,7 @@
 
   <h2>Where to find me</h2>
   <p>
-    <a href="https:///www.twitter.com/dimfeld">Twitter</a> is probably the best
+    <a href="https:///x.com/dimfeld">Twitter</a> (sorry after 20 years it will always be Twitter to me) is probably the best
     way to contact me. You can also email me at <em>daniel</em> at this domain
     or find me on
     <a href="https:///www.github.com/dimfeld">Github</a>.

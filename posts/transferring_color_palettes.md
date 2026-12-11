@@ -118,4 +118,4 @@ And once again, Tailwinds UI's Indigo:
 <div class="bg-indigo-900 h-12 w-12"></div>
 </div>
 
-Many thanks to [Lea Verou](https://twitter.com/LeaVerou) for putting together such an easy-to-use tool!
+Many thanks to [Lea Verou](https://x.com/LeaVerou) for putting together such an easy-to-use tool!

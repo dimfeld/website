@@ -16,7 +16,7 @@ First, the site is split into two main sections. The [Writing](/writing) section
 
 I have also adopted the custom of placing an "epistemic status" at the top of a page, when appropriate. This status helps to make my confidence and feelings about the content more explicit. Pages in the writing section will always have a status tailored for that page, while note pages will usually show a default status indicating a that it is just that, a note.
 
-That said, regardless of my confidence in a particular page, I always welcome constructive feedback. If you have an opinion on something I write, please tell me what and why. [Twitter](https://www.twitter.com/dimfeld) is currently the easiest way to reach me until I decide how I want to set up email on this domain.
+That said, regardless of my confidence in a particular page, I always welcome constructive feedback. If you have an opinion on something I write, please tell me what and why. [Twitter](https://x.com/dimfeld) is currently the easiest way to reach me until I decide how I want to set up email on this domain.
 
 Finally, I am patterning this after Swyx's [Digital Garden Terms of Service](https://www.swyx.io/writing/digital-garden-tos/), which lays out recommendations for both publishers and readers of digital gardens. I recommend reading his post, but here is my abbreviated take on it.
 

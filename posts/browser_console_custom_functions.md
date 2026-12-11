@@ -5,7 +5,7 @@ date: 2020-06-06
 cardImage: browser_console_custom_functions_card.png
 ---
 
-> Many thanks to [Brandon McConnell](https://twitter.com/liquidice13) for posting on Twitter about his experience doing this and inspiring me to try it too.
+> Many thanks to [Brandon McConnell](https://x.com/branmcconnell) for posting on Twitter about his experience doing this and inspiring me to try it too.
 
 Running expressions in the JavaScript console is a powerful way to assist in debugging and inspecting web applications. But it can become repetitive.
 
@@ -129,4 +129,4 @@ So instead, let's change `fetch` to our `pfetch` function, and while we're at it
 
 Instead of just a Promise that resolves to a Response object, we see the actual response printed with no extra effort. This is a pretty simple example, but you can automate almost anything on a website with this technique, so if you do anything cool I'd love to hear about it.
 
-And once again, big thanks to [Brandon McConnell (@liquidice13) on Twitter](https://twitter.com/liquidice13) for the idea!
+And once again, big thanks to [Brandon McConnell (@liquidice13) on Twitter](https://x.com/branmcconnell) for the idea!

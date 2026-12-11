@@ -77,7 +77,7 @@
     <div class="ml-auto mr-4 flex h-full flex-row items-center text-teal-200">
       <a
         class="ml-2 p-2 hover:bg-teal-800"
-        href="https://www.twitter.com/dimfeld"
+        href="https://x.com/dimfeld"
         aria-label="My Twitter Feed"
         title="Twitter">
         <svg
@@ -209,7 +209,7 @@
               aria-label="Twitter"
               title="Twitter Feed"
               class="flex-none p-2 hover:bg-teal-800"
-              href="https://www.twitter.com/dimfeld">
+              href="https://x.com/dimfeld">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"

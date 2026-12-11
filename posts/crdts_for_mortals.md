@@ -12,7 +12,7 @@ It's a huge pain to manually write conflict-resolution code. Even if it appears 
 
 This is what James describes in his talk, and he graciously also provided an [example application](https://github.com/jlongster/crdt-example-app/) that implements this type of code.
 
-> Note: I've been familiar with the basics of CRDTs for a while, so if I appear to skip over any basic concepts here it was not intentional. Please [let me know](https://www.twitter.com/dimfeld) if something is confusing and I can add more detail.
+> Note: I've been familiar with the basics of CRDTs for a while, so if I appear to skip over any basic concepts here it was not intentional. Please [let me know](https://x.com/dimfeld) if something is confusing and I can add more detail.
 
 # CRDTs
 

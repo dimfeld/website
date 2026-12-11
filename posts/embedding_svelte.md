@@ -8,7 +8,7 @@ cardImage: roll-my-own.png
 cardImageFilter: opacity(60%) brightness(155%)
 ---
 
-One thing I've wanted for my site is the ability to embed interactive components in my writing. Inspired by [pngwn](https://twitter.com/evilpingwin)'s excellent work on the [mdsvex](https://mdsvex.pngwn.io/) Svelte plugin, and in preparation for my upcoming post on visualizations, I decided to finally take the plunge and get component embedding to work here too.
+One thing I've wanted for my site is the ability to embed interactive components in my writing. Inspired by [pngwn](https://x.com/evilpingwin)'s excellent work on the [mdsvex](https://mdsvex.pngwn.io/) Svelte plugin, and in preparation for my upcoming post on visualizations, I decided to finally take the plunge and get component embedding to work here too.
 
 <div data-component="ReadingSince"></div>
 

@@ -476,4 +476,4 @@ You can find the full version of the code here at [this Github repository](https
 
 There’s a lot more functionality supported in [XState](https://xstate.js.org) that I haven’t covered here. You can have hierarchies of states, parallel or nested state machines, and keep a state history, among other great features.
 
-Keep checking this site or follow me on [Twitter](https://www.twitter.com/dimfeld) to see when I post my next state machine article: how to test state machines like this without going crazy!
+Keep checking this site or follow me on [Twitter](https://x.com/dimfeld) to see when I post my next state machine article: how to test state machines like this without going crazy!
