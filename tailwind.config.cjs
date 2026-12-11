@@ -46,6 +46,10 @@ module.exports = {
               textDecorationStyle: 'dotted',
               textDecorationColor: theme('colors.teal.600'),
             },
+            // Heading permalink icons from markdown-it-anchor.
+            'a.header-anchor, a.header-anchor:hover': {
+              textDecoration: 'none',
+            },
             'li > h1': {
               marginBottom: '0.25rem',
             },

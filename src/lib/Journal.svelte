@@ -27,7 +27,7 @@
       <svelte:element this={titleElement} class="inline font-sans">
         {title}
       </svelte:element>
-      <a href={link}>🔗</a>
+      <a class="header-anchor" href={link}>🔗</a>
     </div>
 
     <div class="content prose">
