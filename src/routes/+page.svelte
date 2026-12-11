@@ -100,7 +100,7 @@
   <h2>Work</h2>
 
   <p class="prose">
-  My latest venture is <a href="https://www.deviceflow.com">DeviceFlow</a>, bringing AI to the messy
+  My latest venture is <a href="https://www.deviceflow.com">Deviceflow</a>, bringing AI to the messy
 landscape of medical device logistics. This is a world where the manufacturers never know where anything is. And they
 have software to help track things, but it always sucks, and the distributors are able to get away with not using it.
   </p>
