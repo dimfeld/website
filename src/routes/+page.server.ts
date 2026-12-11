@@ -1,5 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { listContent, listContentWithBody } from '#lib/server/content.js';
+import { demoteHeadings } from '#lib/transforms.js';
 
 const NUM_JOURNALS = 3;
 
@@ -16,7 +17,10 @@ export const load: PageServerLoad = async () => {
   return {
     latestPosts,
     latestNotes,
-    latestJournals: journals.slice(0, NUM_JOURNALS),
+    latestJournals: journals.slice(0, NUM_JOURNALS).map((journal) => ({
+      ...journal,
+      content: demoteHeadings(journal.content),
+    })),
     nextJournal: journals[NUM_JOURNALS]?.id,
     lastCreatedNote: lastCreatedNote[0],
   };

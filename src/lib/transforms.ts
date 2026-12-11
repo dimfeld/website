@@ -28,3 +28,11 @@ export function journalLink(id: string) {
   const [year, month] = id.split('-');
   return `/journals/${year}/${month}/${id}`;
 }
+
+/** Move each HTML heading down one level (h2 becomes h3). An h6 stays an h6. */
+export function demoteHeadings(html: string) {
+  return html.replace(
+    /<(\/?)h([1-6])(?=[\s>])/gi,
+    (_, slash, level) => `<${slash}h${Math.min(Number(level) + 1, 6)}`
+  );
+}
