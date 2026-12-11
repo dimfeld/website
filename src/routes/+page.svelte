@@ -100,13 +100,21 @@
   <h2>Work</h2>
 
   <p class="prose">
-    I'm currently taking some time off, but previously I co-founded and spent
-    nine years working on
-    <a href="https://h1.co/solutions/carevoyance/">Carevoyance</a> (acquired by
-    <a href="https://www.h1.co">H1 Insights</a>), a sales acceleration tool that
-    analyzes healthcare data and enables healthcare sellers to zero in on their
-    best prospects and generate custom reports and insights with just a few
-    clicks.
+  My latest venture is <a href="https://www.deviceflow.com">DeviceFlow</a>, bringing AI to the messy
+landscape of medical device logistics. This is a world where the manufacturers never know where anything is. And they
+have software to help track things, but it always sucks, and the distributors are able to get away with not using it.
+  </p>
+
+  <p class="prose">So we come in with software that combines revenue cycle management, order and inventory tracking, traceability, and
+distributor relationships all in a single package, with AI infused throughout to help with the myriad fuzzy challenges
+that currently take multiple days at 30 emails to resolve.</p>
+
+
+  <p class="prose">
+    I previously co-founded and spent nine years working on Carevoyance (now acquired by <a
+    href="https://www.definitivehc.com/carevoyance">Definitive Healthcare</a>), a sales acceleration tool that analyzes
+    healthcare data and enables healthcare sellers to zero in on their best prospects and generate custom reports and
+    insights with just a few clicks.
   </p>
 
   <p class="prose">
@@ -135,17 +143,14 @@
 
   <h2>Life</h2>
   <p>
-    I usually have a few side projects going on, and I have a selection listed
-    on my <a href="/projects">projects page</a>. There you'll find a bunch of
-    data workflow stuff, a personal dashboard, an AI assistant to amuse my kids,
-    and other things in various states of done-ness.
+  I usually have a few side projects going on, but with the recent advances in AI I've found
+  software-only side projects less and less interesting, so I've been moving back to my roots in electronics.
+  My day-to-day posts here will mostly focus on electronics, robotics, CNC and FDM, and similar "real world" tech.
   </p>
   <p>
-    Sometimes I wish I could code all day and night, but when not hacking on
-    something or spending time with my family, I enjoy good coffee, nature
-    photography, reading nonfiction and sci-fi, and improving my nascent design
-    and UX skills. I'm also active in my church and run the sound board there
-    every few weeks.
+    When not hacking on something or spending time with my wife and three kids, I enjoy good coffee, nature photography, reading
+nonfiction and sci-fi, and improving my nascent design and UX skills. I'm also active in my church and run the sound
+board there every few weeks.
   </p>
 
   <h2>Where to find me</h2>
